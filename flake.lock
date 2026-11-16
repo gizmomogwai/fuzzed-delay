@@ -1,0 +1,44 @@
+{
+  "nodes": {
+    "fuzzed": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794689936,
+        "narHash": "sha256-Z3FAYKDNQ/w7guOhimh7IZftK3Zf42oGuT5O/G7fQOE=",
+        "owner": "gizmomogwai",
+        "repo": "fuzzed",
+        "rev": "ae417e752a898b44a711c893d10361c740d45690",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gizmomogwai",
+        "repo": "fuzzed",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1794042290,
+        "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f4a03c008967841f2a0b3cb7c436fc6fc31671f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "fuzzed": "fuzzed",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

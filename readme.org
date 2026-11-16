@@ -1,0 +1,24 @@
+* fuzzed-clayed
+gui based on a D port of clay for fuzzed (dlang fzf clone).
+
+** Develop
+#+begin_src sh
+  nix develop
+  dub build
+  dub test
+#+end_src
+
+** Font
+The embedded font is Inter (=fonts/=, SIL Open Font License, see =fonts/LICENSE-Inter.txt=).
+=~/.config/picker/font.ttf= replaces it when it exists (TTF or OTF).
+
+** Clay
+=source/clay/= is a D rewrite of [[https://github.com/nicbarker/clay][Clay]] (=clay.h= v0.14 at upstream commit [[https://github.com/nicbarker/clay/commit/e6cc36941ab2af5d81107617039d6f527a1c660b][=e6cc369=]], zlib license).
+It uses slices, delegates, the GC and dynamic arrays instead of arenas, and keeps only what the selector needs:
+layout, text wrapping, floating elements, clipping, scrolling, pointer hover and the debug view (F12).
+Dropped: transitions, images, custom elements, aspect ratio, overlay colors, user data, external scroll handling,
+the culling toggle, multiple contexts and =onHover= callbacks.
+
+raylib and stb_truetype stay C libraries, compiled through ImportC (=source/native.c=).
+
+- [ ] Once nixpkgs ships LDC 1.43.0 or newer: remove the LDC override from =flake.nix=.
