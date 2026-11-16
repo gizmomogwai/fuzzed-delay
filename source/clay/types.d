@@ -124,6 +124,12 @@ struct Sizing
     SizingAxis height;
 }
 
+/// Grows to fill the available space on both axes.
+Sizing growBoth()
+{
+    return Sizing(grow(), grow());
+}
+
 struct Padding
 {
     ushort left;

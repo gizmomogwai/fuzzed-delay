@@ -158,7 +158,7 @@ final class UiOnMainThread
     {
         setLayoutDimensions(Dimensions(GetScreenWidth(), GetScreenHeight()));
         ElementDeclaration root;
-        root.layout.sizing = Sizing(grow, grow);
+        root.layout.sizing = growBoth();
         root.layout.padding = Padding.all(16);
         root.layout.childGap = 10;
         root.layout.layoutDirection = LayoutDirection.topToBottom;

@@ -11,7 +11,7 @@
  + are closed by `scope (exit)`, so an exception cannot leave one open:
  + ---
  + auto commands = buildLayout({
- +     element(id("root"), ElementDeclaration(LayoutConfig(Sizing(grow(), grow()))), {
+ +     element(id("root"), ElementDeclaration(LayoutConfig(growBoth())), {
  +         text("Hello", TextConfig(Color(255, 255, 255, 255), 0, 16));
  +     });
  + });

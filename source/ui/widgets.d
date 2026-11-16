@@ -173,11 +173,11 @@ final class List
     {
         int clicked = -1;
         ElementDeclaration list;
-        list.layout.sizing = Sizing(grow, grow);
+        list.layout.sizing = growBoth();
         list.layout.childGap = 4;
         element(id(listLabel), list, () {
             ElementDeclaration rows;
-            rows.layout.sizing = Sizing(grow, grow);
+            rows.layout.sizing = growBoth();
             rows.layout.layoutDirection = LayoutDirection.topToBottom;
             element(rows, () {
                 foreach (index; firstVisible .. min(count, firstVisible + visibleRows))
