@@ -5,6 +5,48 @@ import clay.layout;
 import clay.types;
 import std.conv : to;
 
+private enum Color DARK_WARM_GRAY = Color(58, 56, 52, 255);
+private enum Color WARM_CHARCOAL = Color(62, 60, 58, 255);
+private enum Color TAUPE = Color(141, 133, 135, 255);
+private enum Color PINKISH_WHITE = Color(238, 226, 231, 255);
+private enum Color COCOA = Color(102, 80, 78, 255);
+private enum Color RUST = Color(168, 66, 28, 255);
+private enum Color TOMATO = Color(217, 91, 67, 255);
+private enum Color ORANGE = Color(243, 134, 48, 255);
+private enum Color PINK = Color(239, 148, 157, 255);
+private enum Color SKY_BLUE = Color(105, 210, 231, 255);
+private enum Color VIVID_ORANGE = Color(250, 105, 0, 255);
+private enum Color GOLD = Color(242, 196, 90, 255);
+private enum Color MAUVE = Color(108, 91, 123, 255);
+private enum Color MUSTARD = Color(177, 147, 8, 255);
+private enum Color LIGHT_GRAY = Color(200, 200, 200, 255);
+
+private Color withAlpha(Color color, float alpha)
+{
+    color.a = alpha;
+    return color;
+}
+
+private enum color1 = DARK_WARM_GRAY;
+private enum color2 = WARM_CHARCOAL;
+private enum color3 = TAUPE;
+private enum color4 = PINKISH_WHITE;
+private enum selectedRowColor = COCOA;
+private enum highlightColor = RUST.withAlpha(100);
+private enum closeButtonBackgroundColor = TOMATO.withAlpha(80);
+private enum closeButtonBorderColor = TOMATO;
+private enum backgroundLabelColor = ORANGE;
+private enum radiusLabelColor = PINK;
+private enum textLabelColor = SKY_BLUE;
+private enum floatingLabelColor = VIVID_ORANGE;
+private enum clipLabelColor = GOLD;
+private enum borderLabelColor = MAUVE;
+private enum duplicateIdColor = MUSTARD;
+private enum neutralColor = LIGHT_GRAY;
+private enum badgeBackgroundAlpha = 90;
+private enum layoutBadgeBackgroundAlpha = 120;
+private enum hoveredRowBrightness = 1.25f;
+
 package void renderDebugView()
 {
     const initialRootsLength = context.treeRoots.length;
@@ -46,16 +88,12 @@ package void renderDebugView()
         element(header, {
             text("Clay Debug Tools", infoText);
             spacer();
-            ElementDeclaration closeButton = {
-                layout: {
-                    sizing: {fixed(rowHeight - 10), fixed(rowHeight - 10)}, childAlignment: {
-                        AlignX.center, AlignY.center
-                    }
-                }, backgroundColor: Color(217,
-                91, 67, 80), cornerRadius: CornerRadius.all(4), border: {
-                    color: Color(217, 91, 67, 255), width: BorderWidth.outside(1)
-                }
-            };
+            ElementDeclaration closeButton;
+            closeButton.layout.sizing = Sizing(fixed(rowHeight - 10), fixed(rowHeight - 10));
+            closeButton.layout.childAlignment = ChildAlignment(AlignX.center, AlignY.center);
+            closeButton.backgroundColor = closeButtonBackgroundColor;
+            closeButton.cornerRadius = CornerRadius.all(4);
+            closeButton.border = BorderConfig(closeButtonBorderColor, BorderWidth.outside(1));
             element(id(debugViewCloseButton), closeButton, {
                 text("x", debugText(color4));
             });
@@ -69,12 +107,11 @@ package void renderDebugView()
             }
         };
         element(scrollPaneId, scrollPane, {
-            ElementDeclaration paneBackground = {
-                layout: {
-                    sizing: growBoth(), layoutDirection: LayoutDirection.topToBottom
-                }, backgroundColor: (
-                initialElementsLength + initialRootsLength) % 2 == 0 ? color2 : color1,
-            };
+            ElementDeclaration paneBackground;
+            paneBackground.layout.sizing = growBoth();
+            paneBackground.layout.layoutDirection = LayoutDirection.topToBottom;
+            paneBackground.backgroundColor = (initialElementsLength + initialRootsLength) % 2 == 0
+            ? color2 : color1;
 
             element(paneBackground, {
                 auto panelContentsId = id("Clay__DebugViewPaneOuter");
@@ -113,9 +150,9 @@ package void renderDebugView()
                     ? selectedRowColor : row % 2 == 0 ? color2 : color1;
                     if (row == highlightedRow)
                     {
-                        rowColor.r *= 1.25f;
-                        rowColor.g *= 1.25f;
-                        rowColor.b *= 1.25f;
+                        rowColor.r *= hoveredRowBrightness;
+                        rowColor.g *= hoveredRowBrightness;
+                        rowColor.b *= hoveredRowBrightness;
                     }
                     // dfmt off
                     ElementDeclaration rowDeclaration = {
@@ -148,12 +185,6 @@ private:
 enum rowHeight = 30;
 enum ushort outerPadding = 10;
 enum ushort indentWidth = 16;
-enum color1 = Color(58, 56, 52, 255);
-enum color2 = Color(62, 60, 58, 255);
-enum color3 = Color(141, 133, 135, 255);
-enum color4 = Color(238, 226, 231, 255);
-enum selectedRowColor = Color(102, 80, 78, 255);
-enum highlightColor = Color(168, 66, 28, 100);
 enum nameConfig = TextConfig(color4, 0, 16, 0, 0, WrapMode.none);
 enum infoText = debugText(color4, WrapMode.none);
 enum infoTitle = debugText(color3, WrapMode.none);
@@ -173,17 +204,17 @@ Color labelColor(ConfigLabel label)
     final switch (label)
     {
     case ConfigLabel.background:
-        return Color(243, 134, 48, 255);
+        return backgroundLabelColor;
     case ConfigLabel.radius:
-        return Color(239, 148, 157, 255);
+        return radiusLabelColor;
     case ConfigLabel.text:
-        return Color(105, 210, 231, 255);
+        return textLabelColor;
     case ConfigLabel.floating:
-        return Color(250, 105, 0, 255);
+        return floatingLabelColor;
     case ConfigLabel.clip:
-        return Color(242, 196, 90, 255);
+        return clipLabelColor;
     case ConfigLabel.border:
-        return Color(108, 91, 123, 255);
+        return borderLabelColor;
     }
 }
 
@@ -229,12 +260,12 @@ void separator()
 
 ElementDeclaration badge(Color color)
 {
-    ElementDeclaration declaration = {
-        layout: {padding: {8, 8, 2, 2}}, backgroundColor: Color(color.r,
-                color.g, color.b, 90), cornerRadius: CornerRadius.all(4), border: {
-            color: color, width: BorderWidth.outside(1)
-        }
-    };
+    ElementDeclaration declaration;
+    declaration.layout.padding = Padding(8, 8, 2, 2);
+    declaration.backgroundColor = color;
+    declaration.cornerRadius = CornerRadius.all(4);
+    declaration.border = BorderConfig(color, BorderWidth.outside(1));
+    declaration.backgroundColor.a = badgeBackgroundAlpha;
     return declaration;
 }
 
@@ -357,7 +388,7 @@ ElementList renderElementList(size_t initialRootsLength, int highlightedRow)
 
             if (collision)
             {
-                notice("Duplicate ID", Color(177, 147, 8, 255));
+                notice("Duplicate ID", duplicateIdColor);
             }
             if (offscreen)
             {
@@ -639,8 +670,8 @@ void renderSelectedElement(HashMapItem* selected)
         });
 
         attributeSection({
-            ElementDeclaration layoutBadge = badge(Color(200, 200, 200, 255));
-            layoutBadge.backgroundColor.a = 120;
+            ElementDeclaration layoutBadge = badge(neutralColor);
+            layoutBadge.backgroundColor.a = layoutBadgeBackgroundAlpha;
             element(layoutBadge, { text("Layout", debugText(color4)); });
             text("Bounding Box", infoTitle);
             row("{ x: ", box.x, ", y: ", box.y, ", width: ", box.width,
@@ -802,8 +833,7 @@ void renderWarnings()
     element(paneId, scrollPane, {
         ElementDeclaration header = {
             layout: {
-                sizing: {height: fixed(rowHeight)},
-                padding: {
+                sizing: {height: fixed(rowHeight)}, padding: {
                     outerPadding, outerPadding, 0, 0
                 },
                 childGap: 8, childAlignment: {y: AlignY.center}
@@ -813,7 +843,7 @@ void renderWarnings()
             text("Warnings", infoText);
         });
         ElementDeclaration topBorder = {
-            layout: {sizing: {grow(), fixed(1)}}, backgroundColor: Color(200, 200, 200, 255)
+            layout: {sizing: {grow(), fixed(1)}}, backgroundColor: neutralColor
         };
         element(id("Clay__DebugViewWarningsTopBorder"), topBorder);
     });
