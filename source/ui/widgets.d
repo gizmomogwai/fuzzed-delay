@@ -3,7 +3,8 @@
 /// Hover, clicks and list bounds are those of the previous frame (see `UiOnMainThread`).
 module ui.widgets;
 
-import clay;
+import clay : AlignY, BorderWidth, Color, CornerRadius, element, elementData, ElementDeclaration, fixed, grow,
+    growBoth, id, LayoutDirection, Padding, percent, pointerOver, Sizing, text, TextConfig, WrapMode;
 import std.algorithm : clamp, max, min;
 import ui.clay : withAlpha;
 import ui.ui_on_main_thread : TextStyle, UiOnMainThread;

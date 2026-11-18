@@ -1,13 +1,12 @@
 module selector.window;
 
-import clay;
-import clay : Color;
-import native;
+import clay : AlignY, Color, ElementDeclaration, element, grow;
+import native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER, KEY_N, KEY_P, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
 import selector.model : Navigation, Selector, segments;
 import std.format : format;
 import ui.theme : Theme;
 import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
-import widgets = ui.widgets;
+import ui.widgets : keyHint, label, List, textInput;
 
 /// Runs the selector in a toolkit window until a line is chosen or the window is closed.
 final class SelectorWindow
@@ -18,14 +17,14 @@ final class SelectorWindow
 
     private Selector selector;
     private UiOnMainThread ui;
-    private widgets.List results;
+    private List results;
 
     /// `fontPath` replaces the embedded Inter font when it is not null.
     this(Selector selector, string title, Theme theme, Color accent, string fontPath = null)
     {
         this.selector = selector;
         ui = new UiOnMainThread(title, 760, 560, theme, accent, fontPath);
-        results = new widgets.List("list");
+        results = new List("list");
     }
 
     void close()
@@ -106,7 +105,7 @@ final class SelectorWindow
 
     private void searchField()
     {
-        widgets.textInput(ui, selector.query, "Type to filter...");
+        textInput(ui, selector.query, "Type to filter...");
     }
 
     private void statusLine()
@@ -117,10 +116,10 @@ final class SelectorWindow
         row.layout.childAlignment.y = AlignY.center;
         const statusText = format("%d / %d", selector.count, selector.totalCount);
         element(row, () {
-            widgets.label(ui, statusText, ui.theme.muted, TextStyle.small);
+            label(ui, statusText, ui.theme.muted, TextStyle.small);
             foreach (key; ["↑ ↓", "Enter", "Esc"])
             {
-                widgets.keyHint(ui, key);
+                keyHint(ui, key);
             }
         });
     }
@@ -129,13 +128,13 @@ final class SelectorWindow
     {
         if (selector.count == 0)
         {
-            widgets.label(ui, "No matches", ui.theme.muted);
+            label(ui, "No matches", ui.theme.muted);
             return;
         }
         const clicked = results.draw(ui, selector.count, selector.highlighted, (index) {
             foreach (segment; segments(selector.row(index), selector.matchedPositions(index)))
             {
-                widgets.label(ui, segment.text, segment.matched ? ui.accent : ui.theme.foreground);
+                label(ui, segment.text, segment.matched ? ui.accent : ui.theme.foreground);
             }
         });
         if (clicked >= 0)

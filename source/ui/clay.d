@@ -2,15 +2,16 @@
 module ui.clay;
 
 import clay : Color;
-static import native;
+import native : NativeColor = Color;
+
 Color withAlpha(Color color, float alpha)
 {
     color.a = alpha;
     return color;
 }
 
-native.Color rayColor(Color color)
+NativeColor rayColor(Color color)
 {
-    return native.Color(cast(ubyte) color.r, cast(ubyte) color.g,
+    return NativeColor(cast(ubyte) color.r, cast(ubyte) color.g,
             cast(ubyte) color.b, cast(ubyte) color.a);
 }

@@ -1,10 +1,17 @@
 /// The toolkit's entry point: a raylib window laid out by Clay, with fonts, theme, accent and per-frame input.
 module ui.ui_on_main_thread;
 
-import clay;
-import clay : Color;
+import clay : buildLayout, Color, debugModeEnabled, Dimensions, element, ElementDeclaration, ErrorType, growBoth, initialize,
+    LayoutDirection, Padding, RenderCommand, RenderCommandType, setLayoutDimensions, setMeasureTextFunction,
+    setPointerState, TextConfig, updateScrollContainers, Vector2;
 import core.stdc.stdio : fprintf, stderr;
-import native;
+import native : BeginDrawing, BeginScissorMode, ClearBackground, CloseWindow, DrawRectangleRounded,
+    DrawRectangleRoundedLinesEx, EndDrawing, EndScissorMode, FLAG_MSAA_4X_HINT, FLAG_WINDOW_UNDECORATED,
+    GetCharPressed, GetFrameTime, GetKeyPressed, GetMousePosition, GetMouseWheelMoveV, GetScreenHeight,
+    GetScreenWidth, InitWindow, IsKeyDown, IsKeyPressed, IsKeyPressedRepeat, IsMouseButtonDown,
+    IsMouseButtonPressed, IsWindowReady, KEY_F12, KEY_LEFT_CONTROL, KEY_NULL, KEY_RIGHT_CONTROL, LOG_ERROR,
+    MOUSE_BUTTON_LEFT, Rectangle, SetConfigFlags, SetExitKey, SetTargetFPS, SetTraceLogLevel,
+    SetWindowFocused, NativeVector2 = Vector2, WindowShouldClose;
 import std.algorithm : min;
 import std.array : array;
 import std.exception : enforce;
@@ -35,8 +42,8 @@ struct Input
     /// Key presses, including repeats of the keys passed to `UiOnMainThread.pollInput`.
     int[] keys;
     bool control;
-    native.Vector2 wheel;
-    native.Vector2 mouse;
+    NativeVector2 wheel;
+    NativeVector2 mouse;
     bool leftPressed;
 }
 
@@ -84,7 +91,7 @@ final class UiOnMainThread
             typefaces[index] = new Typeface(fontData, pixels, codepoints);
         }
 
-        clay.initialize(Dimensions(GetScreenWidth(), GetScreenHeight()),
+        initialize(Dimensions(GetScreenWidth(), GetScreenHeight()),
                 (ErrorType type, string message) {
             fprintf(stderr, "clay: %.*s\n", cast(int) message.length, message.ptr);
         });
@@ -147,10 +154,10 @@ final class UiOnMainThread
         input.wheel = GetMouseWheelMoveV();
         input.mouse = GetMousePosition();
         input.leftPressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-        setPointerState(clay.Vector2(input.mouse.x, input.mouse.y),
+        setPointerState(Vector2(input.mouse.x, input.mouse.y),
                 IsMouseButtonDown(MOUSE_BUTTON_LEFT));
         // Scrolls the panes of Clay's debug view under the pointer.
-        updateScrollContainers(false, clay.Vector2(input.wheel.x * 20,
+        updateScrollContainers(false, Vector2(input.wheel.x * 20,
                 input.wheel.y * 20), GetFrameTime());
     }
 

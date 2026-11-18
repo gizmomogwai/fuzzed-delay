@@ -2,7 +2,10 @@
 module clay.layout;
 
 import clay.debugview : renderDebugView;
-import clay.types;
+import clay.types : AlignX, AlignY, AttachTo, BorderData, BoundingBox, ClipConfig, ClipData, ClipTo, Color, Dimensions,
+    ElementData, ElementDeclaration, ElementId, ErrorHandler, ErrorType, fixed, LayoutDirection, MeasureText, Padding,
+    PointerCaptureMode, PointerData, PointerState, RectangleData, RenderCommand, RenderCommandType, Sizing,
+    SizingAxis, SizingType, TextAlignment, TextConfig, TextData, Vector2, WrapMode;
 import std.algorithm : SwapStrategy, any, max, min, sort;
 import std.array : array;
 
