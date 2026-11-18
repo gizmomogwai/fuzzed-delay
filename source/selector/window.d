@@ -1,10 +1,11 @@
 module selector.window;
 
 import clay;
+import clay : Color;
 import native;
 import selector.model : Navigation, Selector, segments;
 import std.format : format;
-import ui.theme : Rgb, Theme;
+import ui.theme : Theme;
 import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
 import widgets = ui.widgets;
 
@@ -20,7 +21,7 @@ final class SelectorWindow
     private widgets.List results;
 
     /// `fontPath` replaces the embedded Inter font when it is not null.
-    this(Selector selector, string title, Theme theme, Rgb accent, string fontPath = null)
+    this(Selector selector, string title, Theme theme, Color accent, string fontPath = null)
     {
         this.selector = selector;
         ui = new UiOnMainThread(title, 760, 560, theme, accent, fontPath);

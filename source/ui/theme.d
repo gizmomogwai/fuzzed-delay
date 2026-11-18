@@ -6,26 +6,20 @@ import std.exception : enforce;
 import std.format : format;
 import std.math : pow;
 import std.string : join;
-
-struct Rgb
-{
-    ubyte red;
-    ubyte green;
-    ubyte blue;
-}
+import clay.types : Color;
 
 struct Theme
 {
-    Rgb background;
-    Rgb surface;
-    Rgb surfaceRaised;
-    Rgb foreground;
-    Rgb secondary;
-    Rgb muted;
-    immutable(Rgb[string]) accentColors;
+    Color background;
+    Color surface;
+    Color surfaceRaised;
+    Color foreground;
+    Color secondary;
+    Color muted;
+    immutable(Color[string]) accentColors;
     string defaultAccent;
 
-    Rgb accentColor(string name = null) const
+    Color accentColor(string name = null) const
     {
         const accentName = name.length == 0 ? defaultAccent : name;
         auto color = accentName in accentColors;
@@ -35,33 +29,33 @@ struct Theme
     }
 }
 
-enum Rgb AMBER = Rgb(0xf5, 0xb0, 0x2e);
-enum Rgb BRIGHT_BLUE = Rgb(0x4f, 0x8f, 0xf7);
-enum Rgb BRIGHT_GREEN = Rgb(0x3e, 0xc7, 0x6c);
-enum Rgb BRIGHT_ORANGE = Rgb(0xf9, 0x82, 0x3a);
-enum Rgb CHARCOAL = Rgb(0x2e, 0x2e, 0x36);
-enum Rgb CHARCOAL_GRAY = Rgb(0x4f, 0x4f, 0x4f);
-enum Rgb COOL_GRAY = Rgb(0xa1, 0xa1, 0xaa);
-enum Rgb CORAL = Rgb(0xff, 0x7f, 0x6e);
-enum Rgb DARK_COOL_CHARCOAL = Rgb(0x22, 0x22, 0x28);
-enum Rgb DARK_GRAY = Rgb(0x3f, 0x3f, 0x3f);
-enum Rgb DEEP_COOL_CHARCOAL = Rgb(0x16, 0x16, 0x1a);
-enum Rgb DIM_GRAY = Rgb(0x5f, 0x5f, 0x5f);
-enum Rgb DUSTY_ROSE = Rgb(0xcc, 0x93, 0x93);
-enum Rgb LAVENDER_GRAY = Rgb(0x80, 0x80, 0x8c);
-enum Rgb LAVENDER_WHITE = Rgb(0xec, 0xec, 0xf1);
-enum Rgb LIGHT_LAVENDER_GRAY = Rgb(0xb4, 0xb4, 0xbf);
-enum Rgb LIGHT_WARM_GRAY = Rgb(0xc3, 0xc3, 0xb3);
-enum Rgb PALE_CYAN = Rgb(0x8c, 0xd0, 0xd3);
-enum Rgb PALE_YELLOW = Rgb(0xf0, 0xdf, 0xaf);
-enum Rgb PEACH = Rgb(0xdf, 0xaf, 0x8f);
-enum Rgb ROSE = Rgb(0xf4, 0x5d, 0x7e);
-enum Rgb SAGE_GREEN = Rgb(0x7f, 0x9f, 0x7f);
-enum Rgb SOFT_MAGENTA = Rgb(0xdc, 0x8c, 0xc3);
-enum Rgb VIOLET = Rgb(0x8b, 0x7c, 0xf6);
-enum Rgb WARM_GRAY = Rgb(0xa3, 0xa3, 0x93);
-enum Rgb WARM_IVORY = Rgb(0xdc, 0xdc, 0xcc);
-enum Rgb PALE_BLUE = Rgb(0x94, 0xbf, 0xf3);
+enum Color AMBER = Color(0xf5, 0xb0, 0x2e, 255);
+enum Color BRIGHT_BLUE = Color(0x4f, 0x8f, 0xf7, 255);
+enum Color BRIGHT_GREEN = Color(0x3e, 0xc7, 0x6c, 255);
+enum Color BRIGHT_ORANGE = Color(0xf9, 0x82, 0x3a, 255);
+enum Color CHARCOAL = Color(0x2e, 0x2e, 0x36, 255);
+enum Color CHARCOAL_GRAY = Color(0x4f, 0x4f, 0x4f, 255);
+enum Color COOL_GRAY = Color(0xa1, 0xa1, 0xaa, 255);
+enum Color CORAL = Color(0xff, 0x7f, 0x6e, 255);
+enum Color DARK_COOL_CHARCOAL = Color(0x22, 0x22, 0x28, 255);
+enum Color DARK_GRAY = Color(0x3f, 0x3f, 0x3f, 255);
+enum Color DEEP_COOL_CHARCOAL = Color(0x16, 0x16, 0x1a, 255);
+enum Color DIM_GRAY = Color(0x5f, 0x5f, 0x5f, 255);
+enum Color DUSTY_ROSE = Color(0xcc, 0x93, 0x93, 255);
+enum Color LAVENDER_GRAY = Color(0x80, 0x80, 0x8c, 255);
+enum Color LAVENDER_WHITE = Color(0xec, 0xec, 0xf1, 255);
+enum Color LIGHT_LAVENDER_GRAY = Color(0xb4, 0xb4, 0xbf, 255);
+enum Color LIGHT_WARM_GRAY = Color(0xc3, 0xc3, 0xb3, 255);
+enum Color PALE_CYAN = Color(0x8c, 0xd0, 0xd3, 255);
+enum Color PALE_YELLOW = Color(0xf0, 0xdf, 0xaf, 255);
+enum Color PEACH = Color(0xdf, 0xaf, 0x8f, 255);
+enum Color ROSE = Color(0xf4, 0x5d, 0x7e, 255);
+enum Color SAGE_GREEN = Color(0x7f, 0x9f, 0x7f, 255);
+enum Color SOFT_MAGENTA = Color(0xdc, 0x8c, 0xc3, 255);
+enum Color VIOLET = Color(0x8b, 0x7c, 0xf6, 255);
+enum Color WARM_GRAY = Color(0xa3, 0xa3, 0x93, 255);
+enum Color WARM_IVORY = Color(0xdc, 0xdc, 0xcc, 255);
+enum Color PALE_BLUE = Color(0x94, 0xbf, 0xf3, 255);
 
 // dfmt off
 immutable Theme standard = {
@@ -76,7 +70,7 @@ immutable Theme standard = {
             "rose": ROSE
     ],
     background: DEEP_COOL_CHARCOAL,
-    defaultAccent: "violet"
+    defaultAccent: "violet",
     foreground: LAVENDER_WHITE,
     secondary: LIGHT_LAVENDER_GRAY,
     surface: DARK_COOL_CHARCOAL,
@@ -113,19 +107,19 @@ Theme theme(string name)
     return *selectedTheme;
 }
 
-private double linearized(ubyte channel)
+private double linearized(float channel)
 {
     const value = channel / 255.0;
     return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4);
 }
 
 /// WCAG contrast ratio between two colors.
-double contrastRatio(Rgb first, Rgb second)
+double contrastRatio(Color first, Color second)
 {
-    double luminance(Rgb color)
+    double luminance(Color color)
     {
-        return 0.2126 * linearized(color.red) + 0.7152 * linearized(
-                color.green) + 0.0722 * linearized(color.blue);
+        return 0.2126 * linearized(color.r) + 0.7152 * linearized(
+                color.g) + 0.0722 * linearized(color.b);
     }
 
     const a = luminance(first);
@@ -134,13 +128,13 @@ double contrastRatio(Rgb first, Rgb second)
 }
 
 /// Linear mix: `amount` 0 gives `from`, 1 gives `to`.
-Rgb mix(Rgb from, Rgb to, double amount)
+Color mix(Color from, Color to, double amount)
 {
-    ubyte channel(ubyte a, ubyte b)
+    float channel(float a, float b)
     {
-        return cast(ubyte)(a + (b - a) * amount + 0.5);
+        return a + (b - a) * amount;
     }
 
-    return Rgb(channel(from.red, to.red), channel(from.green, to.green),
-            channel(from.blue, to.blue));
+    return Color(channel(from.r, to.r), channel(from.g, to.g),
+            channel(from.b, to.b), channel(from.a, to.a));
 }

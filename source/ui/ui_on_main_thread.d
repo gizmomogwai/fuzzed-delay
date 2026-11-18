@@ -2,6 +2,7 @@
 module ui.ui_on_main_thread;
 
 import clay;
+import clay : Color;
 import core.stdc.stdio : fprintf, stderr;
 import native;
 import std.algorithm : min;
@@ -12,8 +13,8 @@ import std.math : round;
 import std.range : chain, iota;
 import std.string : toStringz;
 import std.utf : encode;
-import ui.clay : clayColor, rayColor;
-import ui.theme : Rgb, Theme;
+import ui.clay : rayColor;
+import ui.theme : Theme;
 import ui.typeface : Typeface;
 
 enum TextStyle : ushort
@@ -49,12 +50,12 @@ struct Input
 final class UiOnMainThread
 {
     Theme theme;
-    Rgb accent;
+    Color accent;
     Input input;
     private Typeface[pixelsPerEm.length] typefaces;
 
     /// `fontPath` replaces the embedded Inter font when it is not null.
-    this(string title, int width, int height, Theme theme, Rgb accent, string fontPath = null)
+    this(string title, int width, int height, Theme theme, Color accent, string fontPath = null)
     {
         this.theme = theme;
         this.accent = accent;
@@ -162,7 +163,7 @@ final class UiOnMainThread
         root.layout.padding = Padding.all(16);
         root.layout.childGap = 10;
         root.layout.layoutDirection = LayoutDirection.topToBottom;
-        root.backgroundColor = clayColor(theme.background);
+        root.backgroundColor = theme.background;
         auto commands = buildLayout({ element(root, build); });
         BeginDrawing();
         scope (exit)
@@ -179,7 +180,7 @@ final class UiOnMainThread
             return min(1.0f, 2 * radius / min(bounds.width, bounds.height));
         }
 
-        ClearBackground(rayColor(clayColor(theme.background)));
+        ClearBackground(rayColor(theme.background));
         foreach (ref command; commands)
         {
             const box = command.boundingBox;

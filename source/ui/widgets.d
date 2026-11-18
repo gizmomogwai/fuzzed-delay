@@ -5,14 +5,13 @@ module ui.widgets;
 
 import clay;
 import std.algorithm : clamp, max, min;
-import ui.clay : clayColor;
-import ui.theme : Rgb;
+import ui.clay : withAlpha;
 import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
 
-void label(UiOnMainThread ui, string value, Rgb color, TextStyle style = TextStyle.body)
+void label(UiOnMainThread ui, string value, Color color, TextStyle style = TextStyle.body)
 {
     TextConfig config;
-    config.textColor = clayColor(color);
+    config.textColor = color;
     config.fontId = style;
     config.fontSize = cast(ushort) ui.typeface(style).font.baseSize;
     config.wrapMode = WrapMode.none;
@@ -24,7 +23,7 @@ void keyHint(UiOnMainThread ui, string key)
 {
     ElementDeclaration hint;
     hint.layout.padding = Padding(6, 6, 2, 2);
-    hint.backgroundColor = clayColor(ui.theme.surfaceRaised);
+    hint.backgroundColor = ui.theme.surfaceRaised;
     hint.cornerRadius = CornerRadius.all(4);
     element(hint, () { label(ui, key, ui.theme.secondary, TextStyle.hint); });
 }
@@ -43,8 +42,7 @@ ButtonEvent button(UiOnMainThread ui, string name, string text)
     ElementDeclaration declaration;
     declaration.layout.padding = Padding(14, 14, 7, 7);
     declaration.layout.childAlignment.y = AlignY.center;
-    declaration.backgroundColor = hovered ? clayColor(ui.accent,
-            0x38) : clayColor(ui.theme.surfaceRaised);
+    declaration.backgroundColor = hovered ? ui.accent.withAlpha(0x38) : ui.theme.surfaceRaised;
     declaration.cornerRadius = CornerRadius.all(8);
     element(buttonId, declaration, () { label(ui, text, ui.theme.foreground); });
     return ButtonEvent(hovered, hovered && ui.input.leftPressed);
@@ -58,9 +56,9 @@ void textInput(UiOnMainThread ui, string value, string placeholder)
     field.layout.padding = Padding(12, 12, 0, 0);
     field.layout.childGap = 1;
     field.layout.childAlignment.y = AlignY.center;
-    field.backgroundColor = clayColor(ui.theme.surface);
+    field.backgroundColor = ui.theme.surface;
     field.cornerRadius = CornerRadius.all(8);
-    field.border.color = clayColor(ui.accent);
+    field.border.color = ui.accent;
     field.border.width = BorderWidth.outside(1);
     // shortcut: a query wider than the field is clipped at the right, caret included; scroll it when that matters.
     field.clip.horizontal = true;
@@ -71,7 +69,7 @@ void textInput(UiOnMainThread ui, string value, string placeholder)
         }
         ElementDeclaration caret;
         caret.layout.sizing = Sizing(fixed(2), fixed(ui.typeface(TextStyle.body).lineHeight));
-        caret.backgroundColor = clayColor(ui.accent);
+        caret.backgroundColor = ui.accent;
         element(caret);
         if (value.length == 0)
         {
@@ -91,7 +89,7 @@ void scrollbar(UiOnMainThread ui, int firstVisible, int visibleRows, int count)
     ElementDeclaration track;
     track.layout.sizing = Sizing(fixed(6), grow);
     track.layout.layoutDirection = LayoutDirection.topToBottom;
-    track.backgroundColor = clayColor(ui.theme.foreground, 20);
+    track.backgroundColor = ui.theme.foreground.withAlpha(20);
     track.cornerRadius = CornerRadius.all(3);
     element(track, () {
         ElementDeclaration spacer;
@@ -99,7 +97,7 @@ void scrollbar(UiOnMainThread ui, int firstVisible, int visibleRows, int count)
         element(spacer);
         ElementDeclaration bar;
         bar.layout.sizing = Sizing(grow, percent(thumb));
-        bar.backgroundColor = clayColor(ui.theme.foreground, 90);
+        bar.backgroundColor = ui.theme.foreground.withAlpha(90);
         bar.cornerRadius = CornerRadius.all(3);
         element(bar);
     });
@@ -207,11 +205,11 @@ final class List
         declaration.clip.horizontal = true;
         if (index == selected)
         {
-            declaration.backgroundColor = clayColor(ui.accent, 0x38);
+            declaration.backgroundColor = ui.accent.withAlpha(0x38);
         }
         else if (hovered)
         {
-            declaration.backgroundColor = clayColor(ui.theme.surface);
+            declaration.backgroundColor = ui.theme.surface;
         }
         element(rowId, declaration, () { content(index); });
         return hovered && ui.input.leftPressed;

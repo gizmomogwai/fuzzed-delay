@@ -3,11 +3,10 @@ module ui.clay;
 
 import clay : Color;
 static import native;
-import ui.theme : Rgb;
-
-Color clayColor(Rgb color, ubyte alpha = 255)
+Color withAlpha(Color color, float alpha)
 {
-    return Color(color.red, color.green, color.blue, alpha);
+    color.a = alpha;
+    return color;
 }
 
 native.Color rayColor(Color color)
