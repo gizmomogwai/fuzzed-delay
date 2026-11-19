@@ -25,7 +25,7 @@ mixin CLI!(Options).main!((options) {
     enforce(lines.length != 0, "No input lines");
     auto memory = options.memory ? new SelectionMemory() : null;
     auto selector = new Selector(lines, memory);
-    auto window = new SelectorWindow(selector, "fuzzed-clayed", selectedTheme, accent, userFont);
+    auto window = new SelectorWindow(selector, "fuzzed-delay", selectedTheme, accent, userFont);
     scope (exit)
     {
         window.close();

@@ -1,7 +1,7 @@
 /// Color conversions between the theme, Clay and raylib.
-module ui.clay;
+module ui.delay;
 
-import clay : Color;
+import delay : Color;
 import native : NativeColor = Color;
 
 Color withAlpha(Color color, float alpha)

@@ -61,8 +61,8 @@
   in {
     packages = forAllSystems (pkgs: rec {
       # The selector executable, built by dub; dub-lock.json is generated with `nix run nixpkgs#dub-to-nix`.
-      fuzzed-clayed = pkgs.buildDubPackage {
-        pname = "fuzzed-clayed";
+      fuzzed-delay = pkgs.buildDubPackage {
+        pname = "fuzzed-delay";
         version = self.shortRev or "dirty";
         src = self;
         dubLock = ./dub-lock.json;
@@ -79,21 +79,21 @@
         '';
         installPhase = ''
           runHook preInstall
-          install -Dm755 out/main/fuzzed-clayed/fuzzed-clayed -t $out/bin
+          install -Dm755 out/main/fuzzed-delay/fuzzed-delay -t $out/bin
           # Phobos names libcurl for std.net.curl, which the selector never uses; curl and its TLS stack cost ~25 MB.
-          remove-references-to -t ${pkgs.curl.out} $out/bin/fuzzed-clayed
+          remove-references-to -t ${pkgs.curl.out} $out/bin/fuzzed-delay
           runHook postInstall
         '';
         disallowedReferences = [pkgs.curl.out];
-        meta.mainProgram = "fuzzed-clayed";
+        meta.mainProgram = "fuzzed-delay";
       };
-      default = fuzzed-clayed;
+      default = fuzzed-delay;
     });
 
     apps = forAllSystems (pkgs: {
       default = {
         type = "app";
-        program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.fuzzed-clayed}/bin/fuzzed-clayed";
+        program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.fuzzed-delay}/bin/fuzzed-delay";
       };
     });
 

@@ -1,4 +1,4 @@
-name "fuzzed-clayed"
+name "fuzzed-delay"
 description "Selector UI simulator: a fuzzy picker laid out with a D port of Clay and drawn with raylib"
 authors "Christian Koestlin"
 copyright "Copyright (c) 2026, Christian Koestlin"
@@ -10,8 +10,8 @@ dependency "fuzzed" path="../14-fuzzed"
 
 configuration "application" {
     targetType "executable"
-    targetPath "out/main/fuzzed-clayed"
-    targetName "fuzzed-clayed"
+    targetPath "out/main/fuzzed-delay"
+    targetName "fuzzed-delay"
     mainSourceFile "source/app.d"
     excludedSourceFiles "source/testsuite.d"
 
@@ -22,11 +22,11 @@ configuration "application" {
 
 configuration "unittest" {
     targetType "executable"
-    targetPath "out/tests/fuzzed-clayed"
-    targetName "fuzzed-clayed-tests"
+    targetPath "out/tests/fuzzed-delay"
+    targetName "fuzzed-delay-tests"
     mainSourceFile "source/testsuite.d"
     sourcePaths "source"
-    excludedSourceFiles "source/app.d" "source/native.c" "source/selector/window.d" "source/ui/typeface.d" "source/ui/clay.d" "source/ui/ui_on_main_thread.d" "source/ui/widgets.d"
+    excludedSourceFiles "source/app.d" "source/native.c" "source/selector/window.d" "source/ui/typeface.d" "source/ui/delay.d" "source/ui/ui_on_main_thread.d" "source/ui/widgets.d"
     importPaths "source"
     dependency "unit-threaded" version="~>2.2.6"
 }

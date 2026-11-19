@@ -1,10 +1,11 @@
 /// The Clay debug view: an element tree and inspector, drawn on the right side of the layout.
-module clay.debugview;
+module delay.debugview;
 
-import clay.layout : context, debugViewCloseButton, debugViewWidth, element, HashMapItem, id, isOffscreen, item, scrollOffset, text;
-import clay.types : AlignX, AlignY, AttachPoint, AttachTo, BorderConfig, BorderWidth, ChildAlignment, ClipTo, Color,
-    CornerRadius, ElementDeclaration, ElementId, fixed, grow, growBoth, LayoutDirection, Padding, PointerCaptureMode,
-    PointerState, Sizing, SizingAxis, SizingType, TextConfig, WrapMode;
+import delay.layout : context, debugViewCloseButton, debugViewWidth, element,
+    HashMapItem, id, isOffscreen, item, scrollOffset, text;
+import delay.types : AlignX, AlignY, AttachPoint, AttachTo, BorderConfig, BorderWidth, ChildAlignment,
+    ClipTo, Color, CornerRadius, ElementDeclaration, ElementId, fixed, grow, growBoth, LayoutDirection, Padding,
+    PointerCaptureMode, PointerState, Sizing, SizingAxis, SizingType, TextConfig, WrapMode;
 import std.conv : to;
 
 private enum Color DARK_WARM_GRAY = Color(58, 56, 52, 255);

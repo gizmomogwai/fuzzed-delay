@@ -1,5 +1,7 @@
-* fuzzed-clayed
+* fuzzed-delay
 gui based on a D port of clay for fuzzed (dlang fzf clone).
+
+The name is delay: dlang layout. It is an homage to [[https://github.com/nicbarker/clay][Clay]], the great C layout library by Nic Barker, whose layout algorithm this project ports to D (see [[*Clay][Clay]] below).
 
 ** Develop
 #+begin_src sh
@@ -13,7 +15,7 @@ The embedded font is Inter (=fonts/=, SIL Open Font License, see =fonts/LICENSE-
 =~/.config/picker/font.ttf= replaces it when it exists (TTF or OTF).
 
 ** Clay
-=source/clay/= is a D rewrite of [[https://github.com/nicbarker/clay][Clay]] (=clay.h= v0.14 at upstream commit [[https://github.com/nicbarker/clay/commit/e6cc36941ab2af5d81107617039d6f527a1c660b][=e6cc369=]], zlib license).
+=source/delay/= is a D rewrite of [[https://github.com/nicbarker/clay][Clay]] (=clay.h= v0.14 at upstream commit [[https://github.com/nicbarker/clay/commit/e6cc36941ab2af5d81107617039d6f527a1c660b][=e6cc369=]], zlib license).
 It uses slices, delegates, the GC and dynamic arrays instead of arenas, and keeps only what the selector needs:
 layout, text wrapping, floating elements, clipping, scrolling, pointer hover and the debug view (F12).
 Dropped: transitions, images, custom elements, aspect ratio, overlay colors, user data, external scroll handling,

@@ -1,5 +1,5 @@
 /// The public types of the Clay port: geometry, element configuration and render commands.
-module clay.types;
+module delay.types;
 
 struct Dimensions
 {

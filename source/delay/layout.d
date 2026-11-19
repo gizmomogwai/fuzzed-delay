@@ -1,9 +1,10 @@
 /// The Clay layout engine: element declaration, sizing, positioning, pointer and scroll handling.
-module clay.layout;
+module delay.layout;
 
-import clay.debugview : renderDebugView;
-import clay.types : AlignX, AlignY, AttachTo, BorderData, BoundingBox, ClipConfig, ClipData, ClipTo, Color, Dimensions,
-    ElementData, ElementDeclaration, ElementId, ErrorHandler, ErrorType, fixed, LayoutDirection, MeasureText, Padding,
+import delay.debugview : renderDebugView;
+import delay.types : AlignX, AlignY, AttachTo, BorderData, BoundingBox, ClipConfig, ClipData, ClipTo, Color,
+    Dimensions, ElementData, ElementDeclaration, ElementId, ErrorHandler,
+    ErrorType, fixed, LayoutDirection, MeasureText, Padding,
     PointerCaptureMode, PointerData, PointerState, RectangleData, RenderCommand, RenderCommandType, Sizing,
     SizingAxis, SizingType, TextAlignment, TextConfig, TextData, Vector2, WrapMode;
 import std.algorithm : SwapStrategy, any, max, min, sort;

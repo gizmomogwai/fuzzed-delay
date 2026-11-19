@@ -1,10 +1,12 @@
 /// Text rasterized and laid out like CUI: em-sized, gamma-boosted glyphs at whole pixels, float advances with kerning.
 module ui.typeface;
 
-import native : Color, DrawTextureRec, Font, GenImageFontAtlas, GetGlyphIndex, GlyphInfo, Image, LoadTextureFromImage, MemAlloc, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE, UnloadFont, UnloadImage, Vector2,
-    stbtt_FindGlyphIndex, stbtt_GetCodepointBitmapBox, stbtt_GetCodepointHMetrics, stbtt_GetCodepointKernAdvance,
-    stbtt_GetFontOffsetForIndex, stbtt_GetFontVMetrics, stbtt_InitFont, stbtt_MakeCodepointBitmap,
-    stbtt_ScaleForMappingEmToPixels, stbtt_fontinfo;
+import native : Color, DrawTextureRec, Font, GenImageFontAtlas, GetGlyphIndex, GlyphInfo,
+    Image, LoadTextureFromImage, MemAlloc, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE,
+    UnloadFont, UnloadImage, Vector2, stbtt_FindGlyphIndex, stbtt_GetCodepointBitmapBox,
+    stbtt_GetCodepointHMetrics, stbtt_GetCodepointKernAdvance,
+    stbtt_GetFontOffsetForIndex, stbtt_GetFontVMetrics, stbtt_InitFont,
+    stbtt_MakeCodepointBitmap, stbtt_ScaleForMappingEmToPixels, stbtt_fontinfo;
 import std.algorithm : filter, map, max;
 import std.array : array;
 import std.exception : enforce;

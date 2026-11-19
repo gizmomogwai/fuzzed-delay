@@ -1,12 +1,12 @@
 /// Theme and accent selection, independent of Clay and raylib so it can be unit tested.
 module ui.theme;
 
+import delay.types : Color;
 import std.algorithm : sort;
 import std.exception : enforce;
 import std.format : format;
 import std.math : pow;
 import std.string : join;
-import clay.types : Color;
 
 struct Theme
 {
@@ -107,26 +107,6 @@ Theme theme(string name)
     return *selectedTheme;
 }
 
-private double linearized(float channel)
-{
-    const value = channel / 255.0;
-    return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4);
-}
-
-/// WCAG contrast ratio between two colors.
-double contrastRatio(Color first, Color second)
-{
-    double luminance(Color color)
-    {
-        return 0.2126 * linearized(color.r) + 0.7152 * linearized(
-                color.g) + 0.0722 * linearized(color.b);
-    }
-
-    const a = luminance(first);
-    const b = luminance(second);
-    return (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
-}
-
 /// Linear mix: `amount` 0 gives `from`, 1 gives `to`.
 Color mix(Color from, Color to, double amount)
 {
@@ -135,6 +115,6 @@ Color mix(Color from, Color to, double amount)
         return a + (b - a) * amount;
     }
 
-    return Color(channel(from.r, to.r), channel(from.g, to.g),
-            channel(from.b, to.b), channel(from.a, to.a));
+    return Color(channel(from.r, to.r), channel(from.g, to.g), channel(from.b,
+            to.b), channel(from.a, to.a));
 }

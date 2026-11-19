@@ -1,16 +1,21 @@
 /// The toolkit's entry point: a raylib window laid out by Clay, with fonts, theme, accent and per-frame input.
 module ui.ui_on_main_thread;
 
-import clay : buildLayout, Color, debugModeEnabled, Dimensions, element, ElementDeclaration, ErrorType, growBoth, initialize,
-    LayoutDirection, Padding, RenderCommand, RenderCommandType, setLayoutDimensions, setMeasureTextFunction,
+import delay : buildLayout, Color, debugModeEnabled, Dimensions, element,
+    ElementDeclaration, ErrorType, growBoth, initialize, LayoutDirection,
+    Padding, RenderCommand, RenderCommandType, setLayoutDimensions, setMeasureTextFunction,
     setPointerState, TextConfig, updateScrollContainers, Vector2;
 import core.stdc.stdio : fprintf, stderr;
-import native : BeginDrawing, BeginScissorMode, ClearBackground, CloseWindow, DrawRectangleRounded,
-    DrawRectangleRoundedLinesEx, EndDrawing, EndScissorMode, FLAG_MSAA_4X_HINT, FLAG_WINDOW_UNDECORATED,
-    GetCharPressed, GetFrameTime, GetKeyPressed, GetMousePosition, GetMouseWheelMoveV, GetScreenHeight,
-    GetScreenWidth, InitWindow, IsKeyDown, IsKeyPressed, IsKeyPressedRepeat, IsMouseButtonDown,
-    IsMouseButtonPressed, IsWindowReady, KEY_F12, KEY_LEFT_CONTROL, KEY_NULL, KEY_RIGHT_CONTROL, LOG_ERROR,
-    MOUSE_BUTTON_LEFT, Rectangle, SetConfigFlags, SetExitKey, SetTargetFPS, SetTraceLogLevel,
+import native : BeginDrawing, BeginScissorMode,
+    ClearBackground, CloseWindow, DrawRectangleRounded,
+    DrawRectangleRoundedLinesEx, EndDrawing, EndScissorMode, FLAG_MSAA_4X_HINT,
+    FLAG_WINDOW_UNDECORATED,
+    GetCharPressed, GetFrameTime, GetKeyPressed, GetMousePosition,
+    GetMouseWheelMoveV, GetScreenHeight, GetScreenWidth, InitWindow, IsKeyDown,
+    IsKeyPressed, IsKeyPressedRepeat, IsMouseButtonDown,
+    IsMouseButtonPressed, IsWindowReady, KEY_F12, KEY_LEFT_CONTROL, KEY_NULL,
+    KEY_RIGHT_CONTROL, LOG_ERROR, MOUSE_BUTTON_LEFT, Rectangle,
+    SetConfigFlags, SetExitKey, SetTargetFPS, SetTraceLogLevel,
     SetWindowFocused, NativeVector2 = Vector2, WindowShouldClose;
 import std.algorithm : min;
 import std.array : array;
@@ -20,7 +25,7 @@ import std.math : round;
 import std.range : chain, iota;
 import std.string : toStringz;
 import std.utf : encode;
-import ui.clay : rayColor;
+import ui.delay : rayColor;
 import ui.theme : Theme;
 import ui.typeface : Typeface;
 
@@ -91,9 +96,8 @@ final class UiOnMainThread
             typefaces[index] = new Typeface(fontData, pixels, codepoints);
         }
 
-        initialize(Dimensions(GetScreenWidth(), GetScreenHeight()),
-                (ErrorType type, string message) {
-            fprintf(stderr, "clay: %.*s\n", cast(int) message.length, message.ptr);
+        initialize(Dimensions(GetScreenWidth(), GetScreenHeight()), (ErrorType type, string message) {
+            fprintf(stderr, "delay: %.*s\n", cast(int) message.length, message.ptr);
         });
         setMeasureTextFunction((const(char)[] text,
                 ref const TextConfig config) => Dimensions(typefaces[config.fontId].measureWidth(text),
@@ -154,8 +158,7 @@ final class UiOnMainThread
         input.wheel = GetMouseWheelMoveV();
         input.mouse = GetMousePosition();
         input.leftPressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-        setPointerState(Vector2(input.mouse.x, input.mouse.y),
-                IsMouseButtonDown(MOUSE_BUTTON_LEFT));
+        setPointerState(Vector2(input.mouse.x, input.mouse.y), IsMouseButtonDown(MOUSE_BUTTON_LEFT));
         // Scrolls the panes of Clay's debug view under the pointer.
         updateScrollContainers(false, Vector2(input.wheel.x * 20,
                 input.wheel.y * 20), GetFrameTime());

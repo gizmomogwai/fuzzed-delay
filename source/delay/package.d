@@ -39,7 +39,7 @@
  +     3. This notice may not be removed or altered from any source
  +     distribution.
  +/
-module clay;
+module delay;
 
-public import clay.layout;
-public import clay.types;
+public import delay.layout;
+public import delay.types;

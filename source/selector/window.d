@@ -1,7 +1,8 @@
 module selector.window;
 
-import clay : AlignY, Color, ElementDeclaration, element, grow;
-import native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER, KEY_N, KEY_P, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
+import delay : AlignY, Color, ElementDeclaration, element, grow;
+import native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER,
+    KEY_N, KEY_P, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
 import selector.model : Navigation, Selector, segments;
 import std.format : format;
 import ui.theme : Theme;

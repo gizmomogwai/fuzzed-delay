@@ -3,10 +3,11 @@
 /// Hover, clicks and list bounds are those of the previous frame (see `UiOnMainThread`).
 module ui.widgets;
 
-import clay : AlignY, BorderWidth, Color, CornerRadius, element, elementData, ElementDeclaration, fixed, grow,
-    growBoth, id, LayoutDirection, Padding, percent, pointerOver, Sizing, text, TextConfig, WrapMode;
+import delay : AlignY, BorderWidth, Color, CornerRadius, element, elementData, ElementDeclaration, fixed,
+    grow, growBoth, id, LayoutDirection, Padding, percent, pointerOver, Sizing,
+    text, TextConfig, WrapMode;
 import std.algorithm : clamp, max, min;
-import ui.clay : withAlpha;
+import ui.delay : withAlpha;
 import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
 
 void label(UiOnMainThread ui, string value, Color color, TextStyle style = TextStyle.body)
