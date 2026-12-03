@@ -5,8 +5,7 @@ import fuzzed.memory : SelectionMemory;
 import fuzzed.model : Model;
 import std.algorithm : max, min;
 import std.range : empty;
-import std.typecons : Tuple;
-import std.uni : graphemeStride;
+import ui.graphemes : byGrapheme, GraphemeSpan, withoutLastGrapheme;
 
 enum Navigation
 {
@@ -91,14 +90,7 @@ final class Selector
     /// Removes the last grapheme of the query.
     void backspace()
     {
-        size_t offset;
-        size_t last;
-        while (offset < query.length)
-        {
-            last = offset;
-            offset += graphemeStride(query, offset);
-        }
-        filter(query[0 .. last]);
+        filter(query.withoutLastGrapheme);
     }
 
     void navigate(Navigation direction)
@@ -167,36 +159,6 @@ struct Segment
 {
     string text;
     bool matched;
-}
-
-/// Byte range of one grapheme: `from` is its first byte, `to` is one past its last byte (the next grapheme's `from`).
-alias GraphemeSpan = Tuple!(size_t, "from", size_t, "to");
-
-/// Lazily yields the byte span of every grapheme in `text`.
-auto byGrapheme(string text)
-{
-    static struct Spans
-    {
-        string text;
-        size_t offset;
-
-        bool empty() const
-        {
-            return offset >= text.length;
-        }
-
-        GraphemeSpan front() const
-        {
-            return GraphemeSpan(offset, offset + graphemeStride(text, offset));
-        }
-
-        void popFront()
-        {
-            offset = front.to;
-        }
-    }
-
-    return Spans(text);
 }
 
 @("byGrapheme yields byte spans where to is the next from")

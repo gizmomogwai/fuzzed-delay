@@ -60,28 +60,39 @@
       });
   in {
     packages = forAllSystems (pkgs: rec {
-      # The selector executable, built by dub; dub-lock.json is generated with `nix run nixpkgs#dub-to-nix`.
+      # dub-lock.json is generated with `nix run nixpkgs#dub-to-nix`.
       fuzzed-delay = pkgs.buildDubPackage {
         pname = "fuzzed-delay";
         version = self.shortRev or "dirty";
         src = self;
         dubLock = ./dub-lock.json;
         compiler = ldc pkgs;
-        dubBuildFlags = ["--config=application"];
         buildInputs = [(raylib pkgs) pkgs.stb];
         nativeBuildInputs = [pkgs.removeReferencesTo];
         # fuzzed is a local path dependency for development; point it at the flake input.
         postPatch = ''
           cp -r ${fuzzed} fuzzed-src
           chmod -R u+w fuzzed-src
-          substituteInPlace dub.sdl dub.selections.json \
+          substituteInPlace subPackages/main/dub.sdl \
+            --replace-fail "../../../14-fuzzed" "$PWD/fuzzed-src"
+          substituteInPlace dub.selections.json \
             --replace-fail "../14-fuzzed" "$PWD/fuzzed-src"
+        '';
+        buildPhase = ''
+          runHook preBuild
+          for subpackage in main bookmark; do
+            dub build ":$subpackage" --skip-registry=all --build=release "''${dubFlags[@]}"
+          done
+          runHook postBuild
         '';
         installPhase = ''
           runHook preInstall
-          install -Dm755 out/main/fuzzed-delay/fuzzed-delay -t $out/bin
-          # Phobos names libcurl for std.net.curl, which the selector never uses; curl and its TLS stack cost ~25 MB.
-          remove-references-to -t ${pkgs.curl.out} $out/bin/fuzzed-delay
+          mkdir --parents "$out/bin"
+          for program in fuzzed-delay fuzzed-bookmark; do
+            install --mode=755 "out/main/$program/$program" "$out/bin/$program"
+            # Phobos names libcurl even when unused. remove-references-to only has -t (target).
+            remove-references-to -t ${pkgs.curl.out} "$out/bin/$program"
+          done
           runHook postInstall
         '';
         disallowedReferences = [pkgs.curl.out];
@@ -94,6 +105,10 @@
       default = {
         type = "app";
         program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.fuzzed-delay}/bin/fuzzed-delay";
+      };
+      fuzzed-bookmark = {
+        type = "app";
+        program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.fuzzed-delay}/bin/fuzzed-bookmark";
       };
     });
 

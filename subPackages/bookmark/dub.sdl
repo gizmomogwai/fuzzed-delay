@@ -1,0 +1,7 @@
+name "bookmark"
+targetType "executable"
+targetName "fuzzed-bookmark"
+targetPath "../../out/main/fuzzed-bookmark"
+sourcePaths "source"
+mainSourceFile "source/bookmark.d"
+dependency "fuzzed-delay" version="*"

@@ -10,9 +10,18 @@ import native : Color, DrawTextureRec, Font, GenImageFontAtlas, GetGlyphIndex, G
 import std.algorithm : filter, map, max;
 import std.array : array;
 import std.exception : enforce;
+import std.file : exists;
 import std.math : pow, round;
+import std.path : expandTilde;
 import std.range : iota;
 import std.utf : byDchar;
+
+/// A font at ~/.config/picker/font.ttf replaces the built-in Inter.
+string userFont()
+{
+    auto path = "~/.config/picker/font.ttf".expandTilde;
+    return path.exists ? path : null;
+}
 
 /// Glyphs of one font at one size in a raylib atlas, plus the metrics raylib rounds away.
 final class Typeface

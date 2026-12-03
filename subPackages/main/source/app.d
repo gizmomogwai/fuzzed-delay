@@ -6,17 +6,9 @@ import selector.options : Options;
 import selector.window : SelectorWindow;
 import std.array : array;
 import std.exception : enforce;
-import std.file : exists;
-import std.path : expandTilde;
-import std.stdio : stderr, stdin, stdout;
+import std.stdio : stdin, stdout;
 import ui.theme : theme;
-
-/// A font at ~/.config/picker/font.ttf replaces the built-in Inter.
-private string userFont()
-{
-    auto path = "~/.config/picker/font.ttf".expandTilde;
-    return path.exists ? path : null;
-}
+import ui.typeface : userFont;
 
 mixin CLI!(Options).main!((options) {
     auto selectedTheme = theme(options.theme);

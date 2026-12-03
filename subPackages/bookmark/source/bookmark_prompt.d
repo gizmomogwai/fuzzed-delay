@@ -1,0 +1,88 @@
+module bookmark_prompt;
+
+import native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER, KEY_UP;
+import std.algorithm : canFind, clamp;
+import std.format : format;
+import std.typecons : Nullable, nullable;
+import ui.graphemes : withoutLastGrapheme;
+import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
+import ui.widgets : keyHint, label, List, textInput;
+
+struct Placeholder
+{
+    string name;
+    string[] choices;
+    size_t start;
+    size_t end;
+}
+
+Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index, size_t total)
+{
+    const count = cast(int) placeholder.choices.length;
+    auto choices = new List(format("bookmark.choices.%d", index));
+    const heading = format("%s (%d / %d)", placeholder.name, index + 1, total);
+    string value;
+    int highlighted;
+    while (window.isWindowOpen)
+    {
+        window.pollInput([KEY_BACKSPACE, KEY_UP, KEY_DOWN]);
+        if (window.input.keys.canFind(KEY_ESCAPE))
+        {
+            return typeof(return).init;
+        }
+        if (count == 0)
+        {
+            value ~= window.input.typed;
+        }
+        foreach (key; window.input.keys)
+        {
+            switch (key)
+            {
+            case KEY_ENTER:
+            case KEY_KP_ENTER:
+                return nullable(count == 0 ? value : placeholder.choices[highlighted]);
+            case KEY_BACKSPACE:
+                if (count == 0)
+                {
+                    value = value.withoutLastGrapheme;
+                }
+                break;
+            case KEY_UP:
+            case KEY_DOWN:
+                if (count != 0)
+                {
+                    highlighted = clamp(highlighted + (key == KEY_UP ? -1 : 1), 0, count - 1);
+                    choices.reveal();
+                }
+                break;
+            default:
+                break;
+            }
+        }
+
+        int clicked = -1;
+        if (count != 0)
+        {
+            choices.update(window, count, highlighted);
+        }
+        window.frame(() {
+            label(window, heading, window.theme.foreground);
+            if (count == 0)
+            {
+                textInput(window, value, "Type a value...");
+            }
+            else
+            {
+                clicked = choices.draw(window, count, highlighted, (row) {
+                    label(window, placeholder.choices[row], window.theme.foreground);
+                });
+            }
+            keyHint(window, "Enter to confirm, Esc to cancel");
+        });
+        if (clicked >= 0)
+        {
+            return nullable(placeholder.choices[clicked]);
+        }
+    }
+    return typeof(return).init;
+}

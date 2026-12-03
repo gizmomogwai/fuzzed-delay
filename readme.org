@@ -4,11 +4,28 @@ gui based on a D port of clay for fuzzed (dlang fzf clone).
 The name is delay: dlang layout. It is an homage to [[https://github.com/nicbarker/clay][Clay]], the great C layout library by Nic Barker, whose layout algorithm this project ports to D (see [[*Clay][Clay]] below).
 
 ** Develop
+The root package contains the shared library. The selector and its test runner live in the main subpackage.
+
 #+begin_src sh
   nix develop
-  dub build
-  dub test
+  dub build --compiler=ldc2 :main
+  dub build --compiler=ldc2 :bookmark
+  dub test --compiler=ldc2 :main
 #+end_src
+
+** Bookmark templates
+Pipe the selector's output into =fuzzed-bookmark=:
+
+#+begin_src sh
+  printf '%s\n' 'https://example.com/{section|docs,blog}?q={search}' \
+    'https://example.com/' | fuzzed-delay | fuzzed-bookmark
+#+end_src
+
+The command reads one selected line. Without placeholders, it writes that line unchanged
+and opens no window. Otherwise, one window prompts from left to right: ={name}= asks for text
+and ={name|a,b,c}= asks you to choose a value. Placeholder names must be unique.
+The command percent-encodes each answer and prints the resolved address only after all prompts
+are confirmed. Pressing Escape cancels without printing an address.
 
 ** Font
 The embedded font is Inter (=fonts/=, SIL Open Font License, see =fonts/LICENSE-Inter.txt=).

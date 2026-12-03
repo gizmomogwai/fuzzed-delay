@@ -5,28 +5,14 @@ copyright "Copyright (c) 2026, Christian Koestlin"
 license "MIT"
 toolchainRequirements ldc=">=1.42.0" dmd="no" gdc="no"
 
-dependency "argparse" version="~>2.0.2"
-dependency "fuzzed" path="../14-fuzzed"
+subPackage "subPackages/main"
+subPackage "subPackages/bookmark"
 
-configuration "application" {
-    targetType "executable"
-    targetPath "out/main/fuzzed-delay"
+configuration "library" {
+    targetType "library"
+    targetPath "out/lib/fuzzed-delay"
     targetName "fuzzed-delay"
-    mainSourceFile "source/app.d"
-    excludedSourceFiles "source/testsuite.d"
-
     sourceFiles "source/native.c"
     stringImportPaths "fonts"
     libs "raylib"
-}
-
-configuration "unittest" {
-    targetType "executable"
-    targetPath "out/tests/fuzzed-delay"
-    targetName "fuzzed-delay-tests"
-    mainSourceFile "source/testsuite.d"
-    sourcePaths "source"
-    excludedSourceFiles "source/app.d" "source/native.c" "source/selector/window.d" "source/ui/typeface.d" "source/ui/delay.d" "source/ui/ui_on_main_thread.d" "source/ui/widgets.d"
-    importPaths "source"
-    dependency "unit-threaded" version="~>2.2.6"
 }
