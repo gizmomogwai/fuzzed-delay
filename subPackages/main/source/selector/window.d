@@ -1,13 +1,13 @@
 module selector.window;
 
-import delay : AlignY, Color, ElementDeclaration, element, grow;
+import delay : Color;
 import native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER,
     KEY_N, KEY_P, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
 import selector.model : Navigation, Selector, segments;
 import std.format : format;
 import ui.theme : Theme;
 import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
-import ui.widgets : keyHint, label, List, textInput;
+import ui.widgets : label, List, statusLine, textInput;
 
 /// Runs the selector in a toolkit window until a line is chosen or the window is closed.
 final class SelectorWindow
@@ -111,18 +111,7 @@ final class SelectorWindow
 
     private void statusLine()
     {
-        ElementDeclaration row;
-        row.layout.sizing.width = grow;
-        row.layout.childGap = 12;
-        row.layout.childAlignment.y = AlignY.center;
-        const statusText = format("%d / %d", selector.count, selector.totalCount);
-        element(row, () {
-            label(ui, statusText, ui.theme.muted, TextStyle.small);
-            foreach (key; ["↑ ↓", "Enter", "Esc"])
-            {
-                keyHint(ui, key);
-            }
-        });
+        ui.statusLine(format("%d / %d", selector.count, selector.totalCount), ["↑ ↓", "Enter", "Esc"]);
     }
 
     private void resultList()

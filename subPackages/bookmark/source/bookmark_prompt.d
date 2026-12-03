@@ -6,7 +6,7 @@ import std.format : format;
 import std.typecons : Nullable, nullable;
 import ui.graphemes : withoutLastGrapheme;
 import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
-import ui.widgets : keyHint, label, List, textInput;
+import ui.widgets : label, List, statusLine, textInput;
 
 struct Placeholder
 {
@@ -19,8 +19,9 @@ struct Placeholder
 Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index, size_t total)
 {
     const count = cast(int) placeholder.choices.length;
-    auto choices = new List(format("bookmark.choices.%d", index));
-    const heading = format("%s (%d / %d)", placeholder.name, index + 1, total);
+    auto choices = new List(format!("bookmark.choices.%d")(index));
+    const heading = format!("%s (%d / %d)")(placeholder.name, index + 1, total);
+    const keys = count == 0 ? ["Enter", "Esc"] : ["↑ ↓", "Enter", "Esc"];
     string value;
     int highlighted;
     while (window.isWindowOpen)
@@ -28,7 +29,14 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
         window.pollInput([KEY_BACKSPACE, KEY_UP, KEY_DOWN]);
         if (window.input.keys.canFind(KEY_ESCAPE))
         {
-            return typeof(return).init;
+            if (count == 0 && value.length != 0)
+            {
+                value = null;
+            }
+            else
+            {
+                return typeof(return).init;
+            }
         }
         if (count == 0)
         {
@@ -66,18 +74,17 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
             choices.update(window, count, highlighted);
         }
         window.frame(() {
-            label(window, heading, window.theme.foreground);
+            window.statusLine(heading, keys);
             if (count == 0)
             {
                 textInput(window, value, "Type a value...");
             }
-            else
+            if (count != 0)
             {
                 clicked = choices.draw(window, count, highlighted, (row) {
                     label(window, placeholder.choices[row], window.theme.foreground);
                 });
             }
-            keyHint(window, "Enter to confirm, Esc to cancel");
         });
         if (clicked >= 0)
         {

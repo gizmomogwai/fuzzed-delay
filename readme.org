@@ -6,6 +6,9 @@ The name is delay: dlang layout. It is an homage to [[https://github.com/nicbark
 ** Develop
 The root package contains the shared library. The selector and its test runner live in the main subpackage.
 
+=nix build= builds both executables using the pinned =fuzzed= flake input.
+Direct DUB builds use the sibling =14-fuzzed= checkout.
+
 #+begin_src sh
   nix develop
   dub build --compiler=ldc2 :main

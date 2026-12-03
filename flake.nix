@@ -73,7 +73,10 @@
         postPatch = ''
           cp -r ${fuzzed} fuzzed-src
           chmod -R u+w fuzzed-src
-          substituteInPlace subPackages/main/dub.sdl \
+          substituteInPlace \
+            subPackages/main/dub.sdl \
+            subPackages/main/dub.selections.json \
+            subPackages/bookmark/dub.selections.json \
             --replace-fail "../../../14-fuzzed" "$PWD/fuzzed-src"
           substituteInPlace dub.selections.json \
             --replace-fail "../14-fuzzed" "$PWD/fuzzed-src"

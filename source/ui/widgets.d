@@ -30,6 +30,22 @@ void keyHint(UiOnMainThread ui, string key)
     element(hint, () { label(ui, key, ui.theme.secondary, TextStyle.hint); });
 }
 
+/// A row with a muted status text followed by one key hint chip per key.
+void statusLine(UiOnMainThread ui, string status, const string[] keys)
+{
+    ElementDeclaration row;
+    row.layout.sizing.width = grow;
+    row.layout.childGap = 12;
+    row.layout.childAlignment.y = AlignY.center;
+    element(row, () {
+        label(ui, status, ui.theme.muted, TextStyle.small);
+        foreach (key; keys)
+        {
+            keyHint(ui, key);
+        }
+    });
+}
+
 struct ButtonEvent
 {
     bool hovered;
