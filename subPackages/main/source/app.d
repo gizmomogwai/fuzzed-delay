@@ -1,5 +1,7 @@
 import argparse.api.cli : CLI;
 import argparse.config : Config;
+import delay.ui.theme : theme;
+import delay.ui.typeface : userFont;
 import fuzzed.memory : SelectionMemory;
 import selector.model : Selector;
 import selector.options : Options;
@@ -7,8 +9,6 @@ import selector.window : SelectorWindow;
 import std.array : array;
 import std.exception : enforce;
 import std.stdio : stdin, stdout;
-import ui.theme : theme;
-import ui.typeface : userFont;
 
 mixin CLI!(Options).main!((options) {
     auto selectedTheme = theme(options.theme);

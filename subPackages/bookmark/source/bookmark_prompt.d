@@ -1,12 +1,13 @@
 module bookmark_prompt;
 
-import native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER, KEY_UP;
+import delay;
+import delay.native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER, KEY_UP;
+import delay.ui.graphemes : withoutLastGrapheme;
+import delay.ui.ui_on_main_thread : TextStyle, UiOnMainThread;
+import delay.ui.widgets : label, List, statusLine, textInput;
 import std.algorithm : canFind, clamp;
 import std.format : format;
 import std.typecons : Nullable, nullable;
-import ui.graphemes : withoutLastGrapheme;
-import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
-import ui.widgets : label, List, statusLine, textInput;
 
 struct Placeholder
 {

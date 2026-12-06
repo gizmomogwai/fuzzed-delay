@@ -4,10 +4,8 @@ gui based on a D port of clay for fuzzed (dlang fzf clone).
 The name is delay: dlang layout. It is an homage to [[https://github.com/nicbarker/clay][Clay]], the great C layout library by Nic Barker, whose layout algorithm this project ports to D (see [[*Clay][Clay]] below).
 
 ** Develop
-The root package contains the shared library. The selector and its test runner live in the main subpackage.
-
-=nix build= builds both executables using the pinned =fuzzed= flake input.
-Direct DUB builds use the sibling =14-fuzzed= checkout.
+=nix build= builds both executables using the pinned GitHub sources for =delay= and =fuzzed=, without sibling checkouts.
+Direct DUB builds use the sibling =13-delay= and =14-fuzzed= checkouts.
 
 #+begin_src sh
   nix develop
@@ -31,16 +29,16 @@ The command percent-encodes each answer and prints the resolved address only aft
 are confirmed. Pressing Escape cancels without printing an address.
 
 ** Font
-The embedded font is Inter (=fonts/=, SIL Open Font License, see =fonts/LICENSE-Inter.txt=).
+The =delay= library embeds Inter under the SIL Open Font License.
 =~/.config/picker/font.ttf= replaces it when it exists (TTF or OTF).
 
 ** Clay
-=source/delay/= is a D rewrite of [[https://github.com/nicbarker/clay][Clay]] (=clay.h= v0.14 at upstream commit [[https://github.com/nicbarker/clay/commit/e6cc36941ab2af5d81107617039d6f527a1c660b][=e6cc369=]], zlib license).
+The =delay= library is a D rewrite of [[https://github.com/nicbarker/clay][Clay]] (=clay.h= v0.14 at upstream commit [[https://github.com/nicbarker/clay/commit/e6cc36941ab2af5d81107617039d6f527a1c660b][=e6cc369=]], zlib license).
 It uses slices, delegates, the GC and dynamic arrays instead of arenas, and keeps only what the selector needs:
 layout, text wrapping, floating elements, clipping, scrolling, pointer hover and the debug view (F12).
 Dropped: transitions, images, custom elements, aspect ratio, overlay colors, user data, external scroll handling,
 the culling toggle, multiple contexts and =onHover= callbacks.
 
-raylib and stb_truetype stay C libraries, compiled through ImportC (=source/native.c=).
+The library uses ImportC for raylib and stb_truetype.
 
 - [ ] Once nixpkgs ships LDC 1.43.0 or newer: remove the LDC override from =flake.nix=.

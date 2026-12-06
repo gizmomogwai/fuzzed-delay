@@ -3,6 +3,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    delay = {
+      url = "github:gizmomogwai/delay";
+      flake = false;
+    };
+
     # Provides the search model, matching algorithm, and optional selection memory.
     fuzzed = {
       url = "github:gizmomogwai/fuzzed";
@@ -13,6 +18,7 @@
   outputs = {
     self,
     nixpkgs,
+    delay,
     fuzzed,
   }: let
     systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
@@ -69,10 +75,13 @@
         compiler = ldc pkgs;
         buildInputs = [(raylib pkgs) pkgs.stb];
         nativeBuildInputs = [pkgs.removeReferencesTo];
-        # fuzzed is a local path dependency for development; point it at the flake input.
+        # DUB can write artifacts into path dependencies, so copy the pinned sources.
         postPatch = ''
-          cp -r ${fuzzed} fuzzed-src
-          chmod -R u+w fuzzed-src
+          cp --recursive ${delay} delay-src
+          cp --recursive ${fuzzed} fuzzed-src
+          chmod --recursive u+w delay-src fuzzed-src
+          substituteInPlace dub.sdl \
+            --replace-fail "../13-delay" "$PWD/delay-src"
           substituteInPlace \
             subPackages/main/dub.sdl \
             subPackages/main/dub.selections.json \

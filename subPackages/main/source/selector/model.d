@@ -1,11 +1,11 @@
 module selector.model;
 
+import delay.ui.graphemes : byGrapheme, GraphemeSpan, withoutLastGrapheme;
 import fuzzed.algorithm : Match;
 import fuzzed.memory : SelectionMemory;
 import fuzzed.model : Model;
 import std.algorithm : max, min;
 import std.range : empty;
-import ui.graphemes : byGrapheme, GraphemeSpan, withoutLastGrapheme;
 
 enum Navigation
 {

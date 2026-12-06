@@ -1,18 +1,13 @@
 name "fuzzed-delay"
-description "Selector UI simulator: a fuzzy picker laid out with a D port of Clay and drawn with raylib"
+description "GUI selector with fuzzed-search model, layout from clay.h (ported to D), and raylib rendering"
 authors "Christian Koestlin"
 copyright "Copyright (c) 2026, Christian Koestlin"
 license "MIT"
+
 toolchainRequirements ldc=">=1.42.0" dmd="no" gdc="no"
+
+targetType "none"
+dependency "delay" path="../13-delay"
 
 subPackage "subPackages/main"
 subPackage "subPackages/bookmark"
-
-configuration "library" {
-    targetType "library"
-    targetPath "out/lib/fuzzed-delay"
-    targetName "fuzzed-delay"
-    sourceFiles "source/native.c"
-    stringImportPaths "fonts"
-    libs "raylib"
-}

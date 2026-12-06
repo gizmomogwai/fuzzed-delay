@@ -1,13 +1,13 @@
 module selector.window;
 
-import delay : Color;
-import native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER,
+import delay;
+import delay.native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER,
     KEY_N, KEY_P, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
 import selector.model : Navigation, Selector, segments;
 import std.format : format;
-import ui.theme : Theme;
-import ui.ui_on_main_thread : TextStyle, UiOnMainThread;
-import ui.widgets : label, List, statusLine, textInput;
+import delay.ui.theme : Theme;
+import delay.ui.ui_on_main_thread : TextStyle, UiOnMainThread;
+import delay.ui.widgets : label, List, statusLine, textInput;
 
 /// Runs the selector in a toolkit window until a line is chosen or the window is closed.
 final class SelectorWindow

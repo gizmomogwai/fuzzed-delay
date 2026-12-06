@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "delay": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796765851,
+        "narHash": "sha256-27MgVO12CuHVpEPVHk/4lY3v+2xRjBB1PE7UThfVPKU=",
+        "owner": "gizmomogwai",
+        "repo": "delay",
+        "rev": "e4b2f91bb4996aecd15f3d7f75a74cd591be3a36",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gizmomogwai",
+        "repo": "delay",
+        "type": "github"
+      }
+    },
     "fuzzed": {
       "flake": false,
       "locked": {
@@ -34,6 +50,7 @@
     },
     "root": {
       "inputs": {
+        "delay": "delay",
         "fuzzed": "fuzzed",
         "nixpkgs": "nixpkgs"
       }

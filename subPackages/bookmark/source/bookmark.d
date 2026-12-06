@@ -1,6 +1,9 @@
 module bookmark;
 
 import bookmark_prompt : Placeholder, prompt;
+import delay.ui.theme : theme;
+import delay.ui.typeface : userFont;
+import delay.ui.ui_on_main_thread : UiOnMainThread;
 import std.algorithm : cache, canFind, findSplit, map, until;
 import std.array : appender, array, empty, split;
 import std.exception : enforce;
@@ -9,9 +12,6 @@ import std.regex : Captures, ctRegex, matchAll;
 import std.stdio : stderr, stdin, stdout;
 import std.string : strip;
 import std.uri : encodeComponent;
-import ui.theme : theme;
-import ui.typeface : userFont;
-import ui.ui_on_main_thread : UiOnMainThread;
 
 Placeholder toPlaceholder(Captures!string match)
 {
