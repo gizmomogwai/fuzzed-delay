@@ -1,15 +1,27 @@
 module bookmark;
 
 import bookmark_prompt : Placeholder, prompt;
-import std.algorithm : map;
-import std.array : appender, array, split;
-import std.regex : ctRegex, matchAll;
+import std.algorithm : cache, canFind, findSplit, map, until;
+import std.array : appender, array, empty, split;
+import std.exception : enforce;
+import std.range : enumerate, zip;
+import std.regex : Captures, ctRegex, matchAll;
 import std.stdio : stderr, stdin, stdout;
-import std.string : indexOf, strip;
+import std.string : strip;
 import std.uri : encodeComponent;
 import ui.theme : theme;
 import ui.typeface : userFont;
 import ui.ui_on_main_thread : UiOnMainThread;
+
+Placeholder toPlaceholder(Captures!string match)
+{
+    const parts = match[1].findSplit(":");
+    const name = parts[0].strip;
+    auto choices = parts[2].empty ? [] : parts[2].split(',').map!strip.array;
+    enforce(name.length != 0, "empty placeholder name in " ~ match.hit);
+    enforce(!choices.canFind(""), "empty choice in " ~ match.hit);
+    return Placeholder(name, choices, match.pre.length, match.pre.length + match.hit.length);
+}
 
 int main()
 {
@@ -19,36 +31,7 @@ int main()
         return 1;
     }
 
-    Placeholder[] placeholders;
-    bool[string] names;
-    foreach (match; address.matchAll(ctRegex!`\{([^{}\r\n]+)\}`))
-    {
-        const content = match[1];
-        const separator = content.indexOf('|');
-        const name = (separator < 0 ? content : content[0 .. separator]).strip;
-        if (name.length == 0 || name in names)
-        {
-            stderr.writefln("fuzzed-bookmark: empty or repeated placeholder name: %s", match.hit);
-            return 2;
-        }
-        names[name] = true;
-
-        string[] choices;
-        if (separator >= 0)
-        {
-            choices = content[separator + 1 .. $].split(',').map!(choice => choice.strip).array;
-            foreach (choice; choices)
-            {
-                if (choice.length == 0)
-                {
-                    stderr.writefln("fuzzed-bookmark: empty choice in %s", match.hit);
-                    return 2;
-                }
-            }
-        }
-        const start = match.pre.length;
-        placeholders ~= Placeholder(name, choices, start, start + match.hit.length);
-    }
+    Placeholder[] placeholders = address.matchAll(ctRegex!`\{(.+?)\}`).map!toPlaceholder.array;
     if (placeholders.length == 0)
     {
         stdout.write(address);
@@ -63,17 +46,24 @@ int main()
         window.close();
     }
 
+    // Lazy, so prompting stops at the first cancelled answer.
+    auto answers = placeholders.enumerate
+        .map!(pair => window.prompt(pair.value, pair.index, placeholders.length))
+        .cache
+        .until!(answer => answer.isNull)
+        .map!(answer => answer.get.encodeComponent)
+        .array;
+    if (answers.length != placeholders.length)
+    {
+        return 1;
+    }
+
     auto resolved = appender!string;
     size_t cursor;
-    foreach (index, placeholder; placeholders)
+    foreach (placeholder, answer; zip(placeholders, answers))
     {
-        auto answer = window.prompt(placeholder, index, placeholders.length);
-        if (answer.isNull)
-        {
-            return 1;
-        }
         resolved.put(address[cursor .. placeholder.start]);
-        resolved.put(answer.get.encodeComponent);
+        resolved.put(answer);
         cursor = placeholder.end;
     }
     resolved.put(address[cursor .. $]);
