@@ -6,7 +6,7 @@ license "MIT"
 
 toolchainRequirements ldc=">=1.42.0" dmd="no" gdc="no"
 
-targetType "none"
+targetType "sourceLibrary"
 dependency "delay" path="../13-delay"
 
 subPackage "subPackages/main"
