@@ -13,8 +13,6 @@ enum Navigation
     down,
     pageUp,
     pageDown,
-    first,
-    last,
 }
 
 /// UI-independent selector state: the filtered list, the highlighted row and the outcome.
@@ -112,12 +110,6 @@ final class Selector
             break;
         case Navigation.pageUp:
             highlighted_ = max(0, highlighted_ - pageSize_);
-            break;
-        case Navigation.first:
-            highlighted_ = 0;
-            break;
-        case Navigation.last:
-            highlighted_ = count - 1;
             break;
         }
     }

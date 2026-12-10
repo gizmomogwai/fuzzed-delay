@@ -18,15 +18,14 @@ Direct DUB builds use the sibling =13-delay= and =14-fuzzed= checkouts.
 Pipe the selector's output into =fuzzed-bookmark=:
 
 #+begin_src sh
-  printf '%s\n' 'https://example.com/{section|docs,blog}?q={search}' \
+  printf '%s\n' 'https://example.com/?q={search}' \
     'https://example.com/' | fuzzed-delay | fuzzed-bookmark
 #+end_src
 
 The command reads one selected line. Without placeholders, it writes that line unchanged
-and opens no window. Otherwise, one window prompts from left to right: ={name}= asks for text
-and ={name|a,b,c}= asks you to choose a value. Placeholder names must be unique.
+and opens no window. Otherwise, one window prompts from left to right: ={name}= asks for text.
 The command percent-encodes each answer and prints the resolved address only after all prompts
-are confirmed. Pressing Escape cancels without printing an address.
+are confirmed.
 
 ** Font
 The =delay= library embeds Inter under the SIL Open Font License.
@@ -41,4 +40,150 @@ the culling toggle, multiple contexts and =onHover= callbacks.
 
 The library uses ImportC for raylib and stb_truetype.
 
+** Todos (sorted by priority)
+- [ ] Repair the =fuzzed-bookmark= template contract: the documented =|=-separated choice
+  syntax, unique placeholder names, and Escape behavior disagree with the implementation.
+  Decide the canonical choice syntax, duplicate-name handling, and Escape semantics; align
+  code and documentation; and add unit tests for parsing and resolution independent of the
+  GUI prompt loop.
+- [ ] Add unit tests for the =Selector= state machine in =selector/model.d=: filtering resets
+  the highlight, navigation clamps at both ends and pages by page size, =backspace= removes a
+  grapheme, =cancel= clears the query before closing, and =accept= records the highlighted
+  entry. Only the grapheme/segment helpers are tested today.
+- [ ] Give entry-point failures a clean CLI contract: empty stdin (=enforce= in =app.d=) and
+  unknown theme/accent names currently die with uncaught exceptions and stack traces, while empty
+  =fuzzed-bookmark= input silently returns 1. Print a short stderr message instead, and
+  decide/document exit codes that distinguish usage/input errors from user cancellation
+  (currently both are 1).
+- [ ] Refuse to block on a terminal stdin: both programs read stdin before opening any window
+  (=app.d= reads until EOF, =bookmark.d= does one =readln=), so running either bare in a
+  terminal hangs silently with no prompt. Detect a tty on stdin (the TUI =fuzzed= already
+  checks =isatty(0)=) and exit with a usage message instead.
+- [ ] Rank matches by match quality, not only recency/input order: =fuzzed='s =Match= has no
+  score and =Model.orderMatches= sorts only by selection count then input index (or keeps input
+  order without memory), so the most relevant fuzzy match can sit below the visible rows.
+  Compute a score from matched positions (contiguity, span length, word-boundary/camelCase
+  bonuses) in =fuzzed= and combine it with memory counts transparently.
+- [ ] Add smart-case matching: =fuzzed= always matches case-insensitively, so reaching for a
+  capital letter to narrow results (e.g. a camelCase identifier) does not help. Make matching
+  case-insensitive only while the query is all-lowercase and case-sensitive once it contains an
+  uppercase grapheme (fzf-style), keeping matched-position highlighting grapheme-accurate.
+- [ ] Support space-tokenized AND queries in =fuzzed=: spaces are currently literal parts of
+  the pattern, so =foo bar= only matches that literal sequence. Split the pattern on whitespace,
+  require every token to match (as a subsequence) somewhere in the candidate, and merge/sort
+  the union of matched positions for highlighting; keep single-token behaviour unchanged.
+- [ ] Decouple DUB builds from sibling checkouts: publish/version =delay= and =fuzzed= as proper
+  DUB dependencies (registry or pinned git) instead of =path="../13-delay"= /
+  =path="../../../14-fuzzed"= and the path pins in =dub.selections.json=, so a fresh clone builds
+  with DUB alone and Nix no longer needs the =substituteInPlace= rewrites of the pinned sources
+  in =flake.nix=.
+- [ ] Add automated checks/CI: expose =checks= in =flake.nix= and run them in CI (e.g. GitHub
+  Actions) on x86_64-linux, aarch64-linux, and aarch64-darwin: =dub test :main=, release builds
+  of both executables, and =nix build=. Verification is currently manual local commands only.
+- [ ] Add headless GUI smoke tests: =selector/window.d= is excluded from the unittest build and
+  =bookmark_prompt.d= has no tests, so the poll-input/render loops are verified only by hand.
+  Introduce an injectable input seam in =delay= (or a virtual display in CI) and drive scripted
+  sequences (type a query, navigate, accept; open a choice prompt, cancel) asserting the
+  chosen/cancelled outcomes.
+- [ ] Benchmark the matching path on realistic inputs: =Model.update= re-matches/sorts on each
+  keystroke and there is no measurement of filtering latency for e.g. 10k-100k lines, so a
+  superlinear regression would only show up as UI lag. Add repeatable benchmarks (best-effort in
+  CI checks) for initial =setData=, per-keystroke updates, and backspace rematches at a few
+  input sizes.
+- [ ] Stop clipping long text invisibly: long result rows are clipped at the window edge without
+  an ellipsis, and a query wider than the search field is clipped at the right including the
+  caret (the =shortcut:= comments in =delay='s =widgets.d=). Ellipsise long rows around the
+  matched segments and/or scroll the search field horizontally so the query tail, caret, and
+  matched text stay visible.
+- [ ] Don't rely on colour alone for matched text: matched segments are distinguished only by
+  accent colour (=segment.matched ? accent : foreground=), which is hard to read with
+  colour-vision deficiency or low-contrast themes. Render matched segments additionally bold
+  or underlined (=delay= may need a synthetic-bold/underline element, as only regular Inter is
+  loaded), keeping colour as a redundant cue.
+- [ ] Synchronise mouse-wheel scrolling with the highlighted row: the wheel scrolls the =List=
+  viewport in =delay= without moving =Selector.highlighted=, so the selection can be scrolled
+  off-screen and Enter then accepts an unseen row. Decide the semantics (move the highlight with
+  the wheel or reveal it after scrolling), implement, and cover the interaction.
+- [ ] Make mouse clicks select before accepting: clicking a row (or a bookmark choice)
+  immediately accepts it and closes the window, so a trackpad misclick submits the wrong entry
+  with no chance to recover. Highlight on first click and accept only on a second click on the
+  already-highlighted row (or double-click), matching the keyboard select-then-Enter flow.
+- [ ] Let typed text search bookmark choices: a choice placeholder ignores =input.typed= and can
+  only be navigated by arrows/clicks, which is painful for long choice lists. Filter choices as
+  the user types (like the selector) or at least jump to the next choice starting with the typed
+  prefix.
+- [ ] Replace hard-coded presentation choices with options: the window sizes 760x560
+  (=fuzzed-delay=) and 760x360 (=fuzzed-bookmark=) are fixed, and =fuzzed-bookmark= always uses
+  the =default= theme instead of the selector's =--theme=/=--accent=. Add corresponding options
+  (window size clamped to the screen) and share the theme/accent option definitions between both
+  executables.
+- [ ] Make the custom font selectable and failure-proof: the font is fixed to
+  =~/.config/picker/font.ttf= by =delay='s =userFont=, and =Typeface= enforces a valid font, so
+  an unreadable or invalid file there kills startup with a stack trace. Add a =--font= option
+  (selector and bookmark), and fall back to the embedded Inter with a stderr warning when the
+  custom font cannot be loaded.
+- [ ] Add a UI scale option: text sizes are fixed =pixelsPerEm= [16,15,13] in =delay= and the
+  list row height defaults to 34px, with no scaling for small, large, or HiDPI displays. Plumb a
+  scale factor through the typeface sizes and row heights together (independently of the
+  window-size options) for both executables.
+- [ ] Expose the selection-memory file: =fuzzed-delay= always uses the =SelectionMemory()=
+  default (=$XDG_CACHE_HOME/fuzzed/memory.log=, shared with the TUI =fuzzed=) with no way to
+  inspect, relocate, or separate memories per use case, although =SelectionMemory= already
+  accepts a path. Add a =--memory-path= option, pass it through, and document the default
+  location and persistence.
+- [ ] Make selection-memory persistence crash- and concurrency-safe in =fuzzed=: =save=
+  truncates =memory.log= and rewrites all counts, so concurrent pickers lose each other's
+  increments (last writer wins) and a crash mid-write can corrupt the file; one malformed
+  record also makes =load= discard all counts. Write to a temp file and atomically rename
+  (preserving 0600), reload/merge before saving, and skip malformed records individually.
+- [ ] Support default options via environment/config: every invocation must repeat flags such
+  as =--theme=, =--accent=, =--memory=, and the size/font/scale options added by the todos
+  above. Accept a =FUZZED_DELAY_OPTS= environment string (fzf's =FZF_DEFAULT_OPTS= pattern)
+  and/or an XDG config file for both executables, with CLI flags taking precedence, and
+  document the precedence.
+- [ ] Give text fields a movable caret: =delay='s =textInput= always draws the caret after the
+  whole (append-only) value, and both programs only append typed text and delete the last
+  grapheme, so fixing a typo mid-query means deleting the tail. Track a grapheme caret position,
+  support Left/Right (and Delete) in the selector query and bookmark text prompts, and keep
+  rendering/matching grapheme-accurate.
+- [ ] Make the scrollbar interactive: =delay='s =scrollbar= only draws a thumb proportional to
+  the visible fraction; it cannot be dragged and clicking the track does nothing. Support
+  dragging the thumb (and optionally click-to-page) while keeping it in sync with the
+  highlighted row (see the mouse-wheel todo).
+- [ ] Keep the picker window where the user is working: =UiOnMainThread= creates an undecorated
+  window at the OS default placement, focused once, with no always-on-top flag. Centre it on the
+  active monitor (or under the mouse) and keep it on top until a selection is made or cancelled.
+- [ ] Document =fuzzed-delay= itself in the readme: there is currently no usage section for the
+  selector (only the bookmark pipeline, font, and Clay internals). Add pipeline examples and an
+  options reference (=--query=, themes/accents, =--memory=), including the small-and-fast input
+  assumption behind the streaming wont-do below.
+- [ ] Extract the duplicated modal loops: =SelectorWindow= and =bookmark_prompt= each
+  re-implement poll-input, typed/backspace handling, Enter/Escape, and status-line framing,
+  with drifted unused imports (=TextStyle= in both window files, =stderr= in =bookmark.d=).
+  Factor the shared key/frame handling into =delay= widgets (or a shared module), and remove
+  the unused imports.
+- [ ] Handle non-UTF-8 input lines deliberately: candidate lines are treated as valid D strings
+  throughout matching and grapheme rendering, so filenames/bytes that are not valid UTF-8 can
+  throw mid-match or mid-render instead of producing a selection. Decide a policy (preserve
+  exact bytes on output while matching/rendering lossily, or reject invalid lines cleanly at
+  startup) and implement it across =fuzzed=/=delay= as needed.
+- [ ] Guard the small/fast input assumption with a budget: streaming is wont-do because the UI
+  is only launched for relatively small, fast input, but an accidental huge producer (e.g.
+  =find /=) is currently read fully into memory before any window appears. Decide a generous
+  line/byte budget and fail with a clean error past it (see the CLI-contract todo), instead of
+  hanging or growing without bound.
+- [ ] Stamp a version into the binaries: the root =dub.sdl= declares no =version= and neither
+  executable reports one (the Nix package version is =shortRev or "dirty"= only in package
+  metadata). Set a package version, inject the Nix shortRev at build time, and add =--version=
+  output to both executables for bug reports and release checks.
+- [ ] Ship a man page and shell completions for both executables: there is no packaged
+  documentation of the =fuzzed-delay= options and =fuzzed-bookmark= currently has no =--help=
+  at all. Generate/maintain =fuzzed-delay(1)= / =fuzzed-bookmark(1)= and bash/zsh completions
+  in the Nix package (and source tree), driven by the same option definitions as =--help=.
 - [ ] Once nixpkgs ships LDC 1.43.0 or newer: remove the LDC override from =flake.nix=.
+- [-] **wont-do:** Stream stdin in =fuzzed-delay= instead of reading until EOF before opening
+  the window. For now the UI is only launched for relatively small and fast input, so reading
+  all lines up front is acceptable.
+- [-] **wont-do:** Wire up extra keyboard navigation (Ctrl-N/Ctrl-P, Home/End) in
+  =fuzzed-delay=. The dead =KEY_N=/=KEY_P= and =Navigation.first=/=Navigation.last= code paths
+  have been removed instead.

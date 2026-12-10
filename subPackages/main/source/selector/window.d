@@ -2,7 +2,7 @@ module selector.window;
 
 import delay;
 import delay.native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER,
-    KEY_N, KEY_P, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
+    KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
 import selector.model : Navigation, Selector, segments;
 import std.format : format;
 import delay.ui.theme : Theme;
@@ -13,7 +13,7 @@ import delay.ui.widgets : label, List, statusLine, textInput;
 final class SelectorWindow
 {
     private static immutable int[] repeatingKeys = [
-        KEY_BACKSPACE, KEY_DOWN, KEY_UP, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_N, KEY_P
+        KEY_BACKSPACE, KEY_DOWN, KEY_UP, KEY_PAGE_DOWN, KEY_PAGE_UP
     ];
 
     private Selector selector;
