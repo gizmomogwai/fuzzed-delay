@@ -21,7 +21,7 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
 {
     const count = cast(int) placeholder.choices.length;
     auto choices = new List(format!("bookmark.choices.%d")(index));
-    const heading = format!("%s (%d / %d)")(placeholder.name, index + 1, total);
+    const heading = format!("replace {%s} with (%d / %d)")(placeholder.name, index + 1, total);
     const keys = count == 0 ? ["Enter", "Esc"] : ["↑ ↓", "Enter", "Esc"];
     string value;
     int highlighted;
