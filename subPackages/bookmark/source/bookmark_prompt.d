@@ -85,7 +85,7 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
             window.statusLine(index + 1, total, keys);
             if (count == 0)
             {
-                textInput(window, value, "Type a value...");
+                textInput(window, value, heading ~ "...");
             }
             if (count != 0)
             {
