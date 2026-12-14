@@ -5,13 +5,12 @@ import bookmark_prompt : Placeholder, prompt;
 import delay.ui.theme : theme;
 import delay.ui.typeface : userFont;
 import delay.ui.ui_on_main_thread : UiOnMainThread;
-import std.algorithm : cache, canFind, findSplit, map, until;
+import std.algorithm : canFind, findSplit, map;
 import std.array : appender, array, empty, split;
 import std.exception : enforce;
-import std.range : enumerate, zip;
 import std.regex : Captures, ctRegex, matchAll;
 import std.stdio : stderr, stdin, stdout;
-import std.string : strip;
+import std.string : chomp, strip;
 import std.uri : encodeComponent;
 import theme_arguments : ThemeArguments;
 
@@ -52,25 +51,19 @@ mixin CLI!(Options).main!((options) {
         window.close();
     }
 
-    // Lazy, so prompting stops at the first cancelled answer.
-    auto answers = placeholders.enumerate
-        .map!(pair => window.prompt(pair.value, pair.index, placeholders.length))
-        .cache
-        .until!(answer => answer.isNull)
-        .map!(answer => answer.get.encodeComponent)
-        .array;
-    if (answers.length != placeholders.length)
-    {
-        return 1;
-    }
-
     auto resolved = appender!string;
     size_t cursor;
-    foreach (placeholder, answer; zip(placeholders, answers))
+    foreach (index, placeholder; placeholders)
     {
         resolved.put(address[cursor .. placeholder.start]);
-        resolved.put(answer);
         cursor = placeholder.end;
+        auto answer = window.prompt(placeholder, index, placeholders.length,
+            resolved.data, address[cursor .. $].chomp);
+        if (answer.isNull)
+        {
+            return 1;
+        }
+        resolved.put(answer.get.encodeComponent);
     }
     resolved.put(address[cursor .. $]);
     stdout.write(resolved.data);

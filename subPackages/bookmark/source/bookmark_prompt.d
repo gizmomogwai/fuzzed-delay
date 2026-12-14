@@ -9,6 +9,7 @@ import status_line : statusLine;
 import std.algorithm : canFind, clamp;
 import std.format : format;
 import std.typecons : Nullable, nullable;
+import std.uri : encodeComponent;
 
 struct Placeholder
 {
@@ -18,7 +19,8 @@ struct Placeholder
     size_t end;
 }
 
-Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index, size_t total)
+Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index, size_t total,
+    string addressPrefix, string addressSuffix)
 {
     const count = cast(int) placeholder.choices.length;
     auto choices = new List(format!("bookmark.choices.%d")(index));
@@ -95,6 +97,7 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
                     label(window, placeholder.choices[row], window.theme.foreground);
                 });
             }
+            window.label(addressPrefix ~ replacement.encodeComponent ~ addressSuffix, window.theme.muted);
         });
         if (clicked >= 0)
         {
