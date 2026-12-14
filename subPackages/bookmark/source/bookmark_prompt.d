@@ -90,6 +90,9 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
             if (count == 0)
             {
                 textInput(window, value, hint);
+                ElementDeclaration spacer;
+                spacer.layout.sizing.height = grow;
+                element(spacer);
             }
             else
             {
