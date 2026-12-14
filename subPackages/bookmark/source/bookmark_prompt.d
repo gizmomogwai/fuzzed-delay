@@ -22,7 +22,9 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
 {
     const count = cast(int) placeholder.choices.length;
     auto choices = new List(format!("bookmark.choices.%d")(index));
-    const heading = format!("Replace {%s} with ")(placeholder.name);
+    const action = format!("Replace {%s}")(placeholder.name);
+    const prefix = format!("%d/%d %s -> ")(index + 1, total, action);
+    const hint = action ~ " with ...";
     const keys = count == 0 ? ["Enter", "Esc"] : ["↑ ↓", "Enter", "Esc"];
     string value;
     int highlighted;
@@ -81,13 +83,13 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
             choices.update(window, count, highlighted);
         }
         window.frame(() {
-            window.label(heading ~ currentReplacement(), window.theme.foreground);
-            window.statusLine(index + 1, total, keys);
+            const replacement = currentReplacement();
+            window.statusLine(prefix ~ (replacement.length == 0 ? "..." : replacement), keys);
             if (count == 0)
             {
-                textInput(window, value, heading ~ "...");
+                textInput(window, value, hint);
             }
-            if (count != 0)
+            else
             {
                 clicked = choices.draw(window, count, highlighted, (row) {
                     label(window, placeholder.choices[row], window.theme.foreground);

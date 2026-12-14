@@ -8,6 +8,7 @@ import delay.ui.theme : Theme;
 import delay.ui.ui_on_main_thread : UiOnMainThread;
 import delay.ui.widgets : label, List, textInput;
 import status_line : statusLine;
+import std.format : format;
 
 /// Runs the selector in a toolkit window until a line is chosen or the window is closed.
 final class SelectorWindow
@@ -43,7 +44,7 @@ final class SelectorWindow
             selector.pageSize = results.visibleRows - 1;
             ui.frame(() {
                 searchField();
-                ui.statusLine(selector.count, selector.totalCount, ["↑ ↓", "Enter", "Esc"]);
+                ui.statusLine(format!("%d / %d")(selector.count, selector.totalCount), ["↑ ↓", "Enter", "Esc"]);
                 resultList();
             });
         }
