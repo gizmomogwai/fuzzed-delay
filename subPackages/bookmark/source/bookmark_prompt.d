@@ -3,8 +3,9 @@ module bookmark_prompt;
 import delay;
 import delay.native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER, KEY_UP;
 import delay.ui.graphemes : withoutLastGrapheme;
-import delay.ui.ui_on_main_thread : TextStyle, UiOnMainThread;
-import delay.ui.widgets : label, List, statusLine, textInput;
+import delay.ui.ui_on_main_thread : UiOnMainThread;
+import delay.ui.widgets : label, List, textInput;
+import status_line : statusLine;
 import std.algorithm : canFind, clamp;
 import std.format : format;
 import std.typecons : Nullable, nullable;
@@ -17,7 +18,7 @@ struct Placeholder
     size_t end;
 }
 
-Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index)
+Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index, size_t total)
 {
     const count = cast(int) placeholder.choices.length;
     auto choices = new List(format!("bookmark.choices.%d")(index));
@@ -80,7 +81,8 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
             choices.update(window, count, highlighted);
         }
         window.frame(() {
-            window.statusLine(heading ~ currentReplacement(), keys);
+            window.label(heading ~ currentReplacement(), window.theme.foreground);
+            window.statusLine(index + 1, total, keys);
             if (count == 0)
             {
                 textInput(window, value, "Type a value...");

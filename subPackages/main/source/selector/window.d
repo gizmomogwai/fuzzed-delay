@@ -4,10 +4,10 @@ import delay;
 import delay.native : KEY_BACKSPACE, KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER,
     KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_UP;
 import selector.model : Navigation, Selector, segments;
-import std.format : format;
 import delay.ui.theme : Theme;
-import delay.ui.ui_on_main_thread : TextStyle, UiOnMainThread;
-import delay.ui.widgets : label, List, statusLine, textInput;
+import delay.ui.ui_on_main_thread : UiOnMainThread;
+import delay.ui.widgets : label, List, textInput;
+import status_line : statusLine;
 
 /// Runs the selector in a toolkit window until a line is chosen or the window is closed.
 final class SelectorWindow
@@ -41,7 +41,11 @@ final class SelectorWindow
             handleInput();
             results.update(ui, selector.count, selector.highlighted);
             selector.pageSize = results.visibleRows - 1;
-            ui.frame(() { searchField(); statusLine(); resultList(); });
+            ui.frame(() {
+                searchField();
+                ui.statusLine(selector.count, selector.totalCount, ["↑ ↓", "Enter", "Esc"]);
+                resultList();
+            });
         }
     }
 
@@ -107,11 +111,6 @@ final class SelectorWindow
     private void searchField()
     {
         textInput(ui, selector.query, "Type to filter...");
-    }
-
-    private void statusLine()
-    {
-        ui.statusLine(format("%d / %d", selector.count, selector.totalCount), ["↑ ↓", "Enter", "Esc"]);
     }
 
     private void resultList()
