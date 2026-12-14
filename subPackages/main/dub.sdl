@@ -2,7 +2,6 @@ name "main"
 targetType "executable"
 sourcePaths "source"
 dependency "fuzzed-delay" version="*"
-dependency "argparse" version="~>2.0.2"
 dependency "fuzzed" path="../../../14-fuzzed"
 
 configuration "application" {

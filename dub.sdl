@@ -6,7 +6,11 @@ license "MIT"
 
 toolchainRequirements ldc=">=1.42.0" dmd="no" gdc="no"
 
-targetType "sourceLibrary"
+targetType "library"
+targetName "fuzzed-delay"
+targetPath "out/lib/fuzzed-delay"
+dependency "argparse" version="~>2.1.0"
+
 dependency "delay" path="../13-delay"
 
 subPackage "subPackages/main"

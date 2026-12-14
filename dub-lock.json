@@ -1,8 +1,8 @@
 {
   "dependencies": {
     "argparse": {
-      "version": "2.0.2",
-      "sha256": "1p3496rcndgaf68mxizfi4wrkf5frgzzfpp9frlvbjnkinizb2q9"
+      "version": "2.1.0",
+      "sha256": "11qrxrpbz75qii6c0symf78jk6n9br35pkwnaz6j179wixkxmaik"
     },
     "colored": {
       "version": "0.0.34",

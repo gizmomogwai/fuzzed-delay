@@ -1,5 +1,6 @@
 module bookmark;
 
+import argparse.api.cli : CLI;
 import bookmark_prompt : Placeholder, prompt;
 import delay.ui.theme : theme;
 import delay.ui.typeface : userFont;
@@ -12,6 +13,12 @@ import std.regex : Captures, ctRegex, matchAll;
 import std.stdio : stderr, stdin, stdout;
 import std.string : strip;
 import std.uri : encodeComponent;
+import theme_arguments : ThemeArguments;
+
+struct Options
+{
+    mixin ThemeArguments;
+}
 
 Placeholder toPlaceholder(Captures!string match)
 {
@@ -23,8 +30,7 @@ Placeholder toPlaceholder(Captures!string match)
     return Placeholder(name, choices, match.pre.length, match.pre.length + match.hit.length);
 }
 
-int main()
-{
+mixin CLI!(Options).main!((options) {
     const address = stdin.readln();
     if (address.length == 0)
     {
@@ -38,9 +44,9 @@ int main()
         return 0;
     }
 
-    auto selectedTheme = theme("default");
-    auto window = new UiOnMainThread("fuzzed-bookmark", 760, 360, selectedTheme,
-            selectedTheme.accentColor(""), userFont);
+    auto selectedTheme = theme(options.theme);
+    auto window = new UiOnMainThread("fuzzed-bookmark", 760, 360,
+        selectedTheme, selectedTheme.accentColor(options.accent), userFont);
     scope (exit)
     {
         window.close();
@@ -69,4 +75,4 @@ int main()
     resolved.put(address[cursor .. $]);
     stdout.write(resolved.data);
     return 0;
-}
+});
