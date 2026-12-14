@@ -17,14 +17,19 @@ struct Placeholder
     size_t end;
 }
 
-Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index, size_t total)
+Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t index)
 {
     const count = cast(int) placeholder.choices.length;
     auto choices = new List(format!("bookmark.choices.%d")(index));
-    const heading = format!("replace {%s} with (%d / %d)")(placeholder.name, index + 1, total);
+    const heading = format!("Replace {%s} with ")(placeholder.name);
     const keys = count == 0 ? ["Enter", "Esc"] : ["↑ ↓", "Enter", "Esc"];
     string value;
     int highlighted;
+    string currentReplacement()
+    {
+        return count == 0 ? value : placeholder.choices[highlighted];
+    }
+
     while (window.isWindowOpen)
     {
         window.pollInput([KEY_BACKSPACE, KEY_UP, KEY_DOWN]);
@@ -49,7 +54,7 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
             {
             case KEY_ENTER:
             case KEY_KP_ENTER:
-                return nullable(count == 0 ? value : placeholder.choices[highlighted]);
+                return nullable(currentReplacement());
             case KEY_BACKSPACE:
                 if (count == 0)
                 {
@@ -75,7 +80,7 @@ Nullable!string prompt(UiOnMainThread window, Placeholder placeholder, size_t in
             choices.update(window, count, highlighted);
         }
         window.frame(() {
-            window.statusLine(heading, keys);
+            window.statusLine(heading ~ currentReplacement(), keys);
             if (count == 0)
             {
                 textInput(window, value, "Type a value...");

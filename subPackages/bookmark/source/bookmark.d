@@ -54,7 +54,7 @@ mixin CLI!(Options).main!((options) {
 
     // Lazy, so prompting stops at the first cancelled answer.
     auto answers = placeholders.enumerate
-        .map!(pair => window.prompt(pair.value, pair.index, placeholders.length))
+        .map!(pair => window.prompt(pair.value, pair.index))
         .cache
         .until!(answer => answer.isNull)
         .map!(answer => answer.get.encodeComponent)
